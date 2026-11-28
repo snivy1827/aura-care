@@ -1,0 +1,39 @@
+# AURA Care｜照顧照顧者
+
+醫院員工自我覺察與支持資源導航原型。由 NASA 原團隊成員獨立改作，參加 STEM2Connect 2026 Healthcare。
+
+公開展示：https://snivy1827.github.io/aura-care/ 。不需登入、API 金鑰或 ChatGPT。
+
+## 操作
+
+1. 晴川醫療中心、輪班護理師：觀察模擬歷史。
+2. 一分鐘自評→填入夜班示範→確認本機保存→保存。
+3. 尋找支持，搜尋「夜班後睡不著」，查看分類、參考字詞與來源。
+4. 建立模擬預約，回首頁查看；切換醫院會看到不同清單。
+5. 院方洞察選「行政支援＋夜班」，顯示小群組隱藏。
+6. 資料與隱私可匯出、清除或重載。右上角切換英文，亦支援手機。
+
+所有醫院、時段、服務、初始紀錄均為虛構。沒有真人通報或真實預約，勿輸入真實健康資料。
+
+## 技術
+
+React／TypeScript／Vite；localStorage 本機保存；120 筆合成中英文例句訓練的 Naive Bayes 資源分類模型。30 筆開發例句有 26 筆正確、4 筆不確定，不是獨立驗證。
+
+五題為自訂反思，不是經驗證篩檢。角色選單不是真正登入，資料未加密。院方統計為獨立合成資料，不宣稱正式匿名化保證。
+
+## 執行
+
+安裝含 npm 的 Node.js 24：
+
+```sh
+git clone https://github.com/snivy1827/aura-care.git
+cd aura-care
+npm ci
+npm run dev
+```
+
+`npm run check` 驗證型別與測試，`npm run build` 產生 `dist/`，可部署到 GitHub Pages、Vercel 或 Netlify，無 Sites 依賴。
+
+[英文參賽文案](docs/SUBMISSION.md) · [展示腳本](docs/DEMO-SCRIPT.md) · [競賽分析](docs/COMPETITION-STRATEGY.zh-TW.md) · [驗證紀錄](docs/VALIDATION.md) · [串接設計](docs/INTEGRATION.md)
+
+原作品：[NASA AURA-Space](https://github.com/snivy1827/nasa-space)，RK-group-coder，MIT。本次保留版權與歷史，區分個人改作範圍。OpenAI Codex 協助程式、文件與測試，產品未呼叫 OpenAI API。

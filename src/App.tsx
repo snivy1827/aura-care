@@ -1,262 +1,698 @@
-import { startTransition, useEffect, useRef, useState } from 'react'
-import { ClipboardList, ArrowLeft } from 'lucide-react'
-import EnvPanel from './components/EnvPanel'
-import DateLog from './components/DateLog'
-import RppgTest from './components/RppgTest'
-import PvtTest from './components/PvtTest'
-import AmslerTest from './components/AmslerTest'
-import VoiceTest from './components/VoiceTest'
-import DigitalTwin, { type Key as OrganKey } from './components/DigitalTwin'
-import ActionHub from './components/ActionHub'
-import { CriteriaModal, CriteriaProvider } from './components/CriteriaModal'
-import SplashScreen from './components/SplashScreen'
-import TriageLoader from './components/TriageLoader'
-import MobileDeviceGuard from './components/MobileDeviceGuard'
+import { useCallback, useEffect, useState } from "react";
 import {
-  computeCumulativeRadiation,
-  formatShortDate,
-  getHistoricalDayData,
-  isSameDay,
-  missionDay,
-  startOfDay,
-} from './lib/missionHistory'
-import type { Env, Results } from './types/health'
-import { useI18n } from './lib/i18nContext'
-import './App.css'
-
-function createInitialEnv(): Env {
-  const todaySol = missionDay(startOfDay(new Date()))
-  return {
-    co2: 2.9,
-    pressure: 14.7,
-    doseRate: 18.0,
-    cumulative: computeCumulativeRadiation(todaySol),
-    storm: false,
-  }
-}
-
+  BookOpen,
+  Building2,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  Heart,
+  HeartHandshake,
+  Home,
+  LockKeyhole,
+  Menu,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
+} from "lucide-react";
+import { HOSPITALS, PERSONAS } from "./care/data";
+import { hasSafetyLanguage } from "./care/model";
+import {
+  currentRecords,
+  emptyState,
+  loadState,
+  localDate,
+  saveState,
+  seedState,
+  STORAGE_KEY,
+  upsertCheckIn,
+} from "./care/storage";
+import {
+  tr,
+  txt,
+  type Lang,
+  type Resource,
+  type SavedState,
+  type Topic,
+} from "./care/types";
+import {
+  AboutPage,
+  CheckInPage,
+  HomePage,
+  InsightsPage,
+  PrivacyPage,
+  ResourcesPage,
+  type Page,
+} from "./care/pages";
+import { Breathing, Modal, SafetyContent } from "./care/ui";
+import "./App.css";
+const NAV = [
+  { id: "home", icon: Home, zh: "我的日常", en: "My day" },
+  { id: "checkin", icon: Heart, zh: "一分鐘自評", en: "Daily check-in" },
+  { id: "resources", icon: Sparkles, zh: "尋找支持", en: "Find support" },
+  { id: "insights", icon: Users, zh: "院方洞察", en: "Hospital insights" },
+  { id: "privacy", icon: ShieldCheck, zh: "資料與隱私", en: "Data & privacy" },
+] as const;
+type ModalKind = "safety" | "breathing" | "reset" | "delete" | "tour" | null;
 export default function App() {
-  const { t, lang } = useI18n()
-  const [showSplash, setShowSplash] = useState(true)
-  const [pageReveal, setPageReveal] = useState(false)
-  const [loaderLabel, setLoaderLabel] = useState('準備今日晨檢測驗')
-  const [loaderState, setLoaderState] = useState<'off' | 'on' | 'leaving'>('off')
-  const [triage, setTriage] = useState(false)
-  const [selectedOrgan, setSelectedOrgan] = useState<OrganKey>('brain')
-  const [selectedDate, setSelectedDate] = useState<Date>(() => startOfDay(new Date()))
-  const [results, setResults] = useState<Results>({})
-  const [executedActions, setExecutedActions] = useState<Record<string, boolean>>({})
-  const [env, setEnv] = useState<Env>(() => createInitialEnv())
-
-  const busyRef = useRef(true)
-  busyRef.current = showSplash || loaderState !== 'off'
-
+  const [displayDate, setDisplayDate] = useState(() => new Date());
   useEffect(() => {
-    // 登入動畫播放中提早在背景就緒主頁排版，點擊進入時即刻絲滑過渡
-    const timer = setTimeout(() => setPageReveal(true), 1200)
-    return () => clearTimeout(timer)
-  }, [])
-
+    const timer = setInterval(
+      () =>
+        setDisplayDate((previous) => {
+          const now = new Date();
+          return localDate(previous) === localDate(now) ? previous : now;
+        }),
+      60000,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      const s = localStorage.getItem("aura-care-language");
+      if (s === "zh" || s === "en") return s;
+    } catch {}
+    return navigator.language.startsWith("zh") ? "zh" : "en";
+  });
+  const [page, setPage] = useState<Page>("home"),
+    [hospitalId, setHospitalId] = useState("qingchuan"),
+    [personaId, setPersonaId] = useState("nurse");
+  const [state, setState] = useState<SavedState>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY) ? loadState() : seedState();
+    } catch {
+      return seedState();
+    }
+  });
+  const [storageError, setStorageError] = useState(false),
+    [menuOpen, setMenuOpen] = useState(false),
+    [modal, setModal] = useState<ModalKind>(null),
+    [tourStep, setTourStep] = useState(0),
+    [toast, setToast] = useState(""),
+    [booking, setBooking] = useState<Resource | null>(null),
+    [resourceTopic, setResourceTopic] = useState<Topic | "all">("all");
+  const close = useCallback(() => {
+    setModal(null);
+    setBooking(null);
+  }, []);
+  const hospital = HOSPITALS.find((h) => h.id === hospitalId)!,
+    persona = PERSONAS.find((p) => p.id === personaId)!,
+    records = currentRecords(state, hospitalId, personaId),
+    today = records.find((r) => r.date === localDate()),
+    bookings = state.bookings.filter(
+      (b) => b.hospital === hospitalId && b.persona === personaId,
+    );
+  const navigate = (p: Page) => {
+    setPage(p);
+    setMenuOpen(false);
+    if (p !== "resources") setResourceTopic("all");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const persist = (s: SavedState) => {
+    setState(s);
+    setStorageError(!saveState(s));
+  };
   useEffect(() => {
-    const t = setInterval(() => {
-      if (busyRef.current) return // 動畫播放期間暫停全頁重繪，避免掉幀
-      setEnv((e) => ({
-        ...e,
-        co2: Math.max(2, Math.min(7, e.co2 + (Math.random() - 0.5) * 0.15)),
-        pressure: 14.7 + (Math.random() - 0.5) * 0.06,
-        doseRate: e.storm ? 140 + Math.random() * 30 : 18 + (Math.random() - 0.5) * 3,
-        cumulative: +(e.cumulative + (e.storm ? 0.01 : 0.0002)).toFixed(2),
-      }))
-    }, 2000)
-    return () => clearInterval(t)
-  }, [])
-
-  const today = startOfDay(new Date())
-  const isToday = isSameDay(selectedDate, today)
-  const shortDate = formatShortDate(selectedDate)
-  const histData = !isToday ? getHistoricalDayData(selectedDate) : null
-
-  const activeResults: Results = isToday ? results : (histData?.results ?? {})
-  const activeEnv: Env = isToday ? env : (histData?.env ?? env)
-  const activeExecuted: Record<string, boolean> = isToday
-    ? executedActions
-    : (histData?.defaultExecuted ?? {})
-
-  const set = <K extends keyof Results>(k: K) => (v: Results[K]) => {
-    setResults((r) => ({ ...r, [k]: v }))
-    setExecutedActions((prev) => ({ ...prev, [k as string]: false }))
-    setSelectedDate(startOfDay(new Date()))
-  }
-
-  const toggleActionForDate = (d: Date, key: string, val: boolean) => {
-    if (!isSameDay(d, today)) return
-    setExecutedActions((prev) => ({ ...prev, [key]: val }))
-  }
-
-  const toggleActiveExecuted = (key: string, val: boolean) =>
-    toggleActionForDate(selectedDate, key, val)
-
-  const coreKeys = ['pvt', 'amsler', 'rppg', 'voice'] as const
-  const validDone = coreKeys.filter((k) => {
-    const r = activeResults[k] as any
-    return Boolean(r && !r.insufficient)
-  }).length
-  const insufficientCount = coreKeys.filter((k) => {
-    const r = activeResults[k] as any
-    return Boolean(r?.insufficient)
-  }).length
-  const allDone = validDone === coreKeys.length
-  const done = validDone
-
-  const handleSelectDate = (d: Date) => {
-    setSelectedDate(d)
-    if (!isSameDay(d, startOfDay(new Date()))) {
-      setTriage(false)
-    }
-  }
-
-  const startTriageWithLoader = () => {
-    if (loaderState !== 'off') return
-    setSelectedDate(startOfDay(new Date()))
-    setLoaderLabel(t('app.prepTriage'))
-    setLoaderState('on')
-    window.setTimeout(() => startTransition(() => setTriage(true)), 1600)
-    window.setTimeout(() => setLoaderState('leaving'), 1600)
-    window.setTimeout(() => setLoaderState('off'), 2050)
-  }
-
-  const backWithLoader = () => {
-    if (loaderState !== 'off') return
-    setLoaderLabel(t('app.returning'))
-    setLoaderState('on')
-    window.setTimeout(() => startTransition(() => setTriage(false)), 1600)
-    window.setTimeout(() => setLoaderState('leaving'), 1600)
-    window.setTimeout(() => setLoaderState('off'), 2050)
-  }
-
-  const handleOpenRadiation = () => {
-    setSelectedOrgan('radiation')
-    if (triage) {
-      setTriage(false)
-    }
-    window.setTimeout(() => {
-      document.querySelector('.organ-telemetry-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-    }, 80)
-  }
-
-  const handleToggleStorm = () => {
-    setEnv((e) => {
-      const nextStorm = !e.storm
-      return {
-        ...e,
-        storm: nextStorm,
-        doseRate: nextStorm ? 156 : 18,
-      }
-    })
-  }
-
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 5000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("aura-care-language", lang);
+    } catch {}
+    document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    document.title = txt(
+      lang,
+      "AURA Care｜照顧你的每一天",
+      "AURA Care | Care for the people who care",
+    );
+  }, [lang]);
+  const startTour = () => {
+    setTourStep(0);
+    setModal("tour");
+  };
+  const tour = [
+    {
+      title: txt(lang, "一個夜班後的早晨", "A morning after a night shift"),
+      body: txt(
+        lang,
+        "你是晴川的輪班護理師。先看看十四天模擬紀錄，留意睡眠與休息空間。",
+        "You are a Qingchuan shift nurse. Explore fourteen days of synthetic records, focusing on sleep and recovery.",
+      ),
+      page: "home" as Page,
+    },
+    {
+      title: txt(lang, "讓自己的感受被看見", "A minute to notice yourself"),
+      body: txt(
+        lang,
+        "使用「填入夜班示範」，勾選本機保存說明，親自保存今天的自評。",
+        "Use “Night-shift example”, confirm local storage and save today’s check-in yourself.",
+      ),
+      page: "checkin" as Page,
+    },
+    {
+      title: txt(lang, "從感受走到支持", "From a feeling to a next step"),
+      body: txt(
+        lang,
+        "搜尋「夜班後睡不著」，查看分類與來源，建立模擬預約。切換醫院，資源也會改變。",
+        "Search “I cannot sleep after night shifts”, inspect routing and sources, and create a simulated booking. Switch hospitals for a different directory.",
+      ),
+      page: "resources" as Page,
+    },
+    {
+      title: txt(
+        lang,
+        "看見問題，保留個人空間",
+        "Patterns without personal diaries",
+      ),
+      body: txt(
+        lang,
+        "在院方洞察選「行政支援＋夜班」，不足五人的統計會隱藏。這是示範規則，不是正式匿名化保證。",
+        "In Hospital insights, choose Administration + Night shift. Small-group statistics are suppressed: a demo rule, not production anonymity.",
+      ),
+      page: "insights" as Page,
+    },
+  ];
+  const heading: Record<Page, [string, string, string, string]> = {
+    home: [
+      "今天，也留一點溫柔給自己。",
+      "A little care, just for you.",
+      "不是每一天都要滿分。先從知道自己現在的狀態開始。",
+      "Not every day needs to be your best. Start by noticing where you are.",
+    ],
+    checkin: [
+      "花一分鐘，聽聽自己的聲音。",
+      "A minute to check in with yourself.",
+      "依照此刻的感受作答。沒有標準答案，也不會用於績效評量。",
+      "Answer for how you feel right now. No right answers, no performance assessment.",
+    ],
+    resources: [
+      "你不需要一個人想辦法。",
+      "You don’t have to figure it out alone.",
+      "用自己的話說說需要，找到這家醫院可以提供的下一步。",
+      "Tell us what you need in your own words and explore this hospital’s next steps.",
+    ],
+    insights: [
+      "改善環境，從理解開始。",
+      "Better workplaces start with understanding.",
+      "看見工作條件的訊號，而不查看個人自評。",
+      "Explore workplace patterns without reading personal check-ins.",
+    ],
+    privacy: [
+      "你的資料，你來決定。",
+      "Your data. Your decision.",
+      "這是本機展示原型，請只輸入虛構資料。",
+      "This is a local demo prototype. Please use fictional information only.",
+    ],
+    about: [
+      "讓支持，更靠近照顧者。",
+      "Bringing support closer to caregivers.",
+      "AURA Care：醫院員工自我覺察與支持資源導航。",
+      "AURA Care: hospital staff check-ins and support navigation.",
+    ],
+  };
   return (
-    <CriteriaProvider canViewAnalytics={allDone}>
-      <MobileDeviceGuard />
-      {showSplash && <SplashScreen onEnter={() => setPageReveal(true)} onDone={() => setShowSplash(false)} />}
-      {loaderState !== 'off' && <TriageLoader leaving={loaderState === 'leaving'} label={loaderLabel} />}
-      <div className="aura" style={showSplash && !pageReveal ? { visibility: 'hidden' } : undefined}>
-        <h1 className="sr-only">{t('app.title')}</h1>
-        <EnvPanel env={activeEnv} results={activeResults} onOpenRadiation={handleOpenRadiation} />
-        <DateLog
-          selectedDate={selectedDate}
-          onSelectDate={handleSelectDate}
-          todayResults={results}
-          env={env}
-          todayExecuted={executedActions}
-          onToggleAction={toggleActionForDate}
+    <>
+      <a className="skip-link" href="#main">
+        {txt(lang, "跳至主要內容", "Skip to content")}
+      </a>
+      <div className="demo-strip">
+        <span>
+          <span className="demo-pill">DEMO</span>
+          {txt(
+            lang,
+            "虛構醫院與模擬資料 · 自評留在此瀏覽器 · 無真實預約",
+            "Fictional hospitals & synthetic data · Browser-local check-ins · No real bookings",
+          )}
+        </span>
+        <button onClick={() => navigate("about")}>
+          {txt(lang, "了解原型", "About this prototype")}
+          <CircleHelp size={14} />
+        </button>
+      </div>
+      <aside
+        className={`sidebar ${menuOpen ? "open" : ""}`}
+        aria-label={txt(lang, "主選單", "Main navigation")}
+      >
+        <a
+          className="brand"
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("home");
+          }}
+        >
+          <span className="brand-symbol">
+            <HeartHandshake size={25} />
+          </span>
+          <span>
+            AURA<span className="brand-care">care</span>
+            <small>CARE FOR THE CAREGIVERS</small>
+          </span>
+        </a>
+        <div className="workspace-label">
+          {txt(lang, "我的支持空間", "YOUR SUPPORT SPACE")}
+        </div>
+        <nav>
+          {NAV.map((n) => (
+            <button
+              className={`nav-item ${page === n.id ? "active" : ""}`}
+              aria-current={page === n.id ? "page" : undefined}
+              key={n.id}
+              onClick={() => navigate(n.id)}
+            >
+              <n.icon size={19} />
+              <span>{txt(lang, n.zh, n.en)}</span>
+              {page === n.id && <span className="nav-marker" />}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="privacy-note">
+            <span className="privacy-icon">
+              <LockKeyhole size={19} />
+            </span>
+            <strong>
+              {txt(lang, "你的感受，由你掌握", "Your feelings. Your space.")}
+            </strong>
+            <p>
+              {txt(
+                lang,
+                "個人自評不會傳送給主管。",
+                "Personal check-ins are not sent to managers.",
+              )}
+            </p>
+            <button onClick={() => navigate("privacy")}>
+              {txt(lang, "看看資料怎麼保存", "See how your data is stored")}
+              <ChevronRight size={14} />
+            </button>
+          </div>
+          <button className="about-link" onClick={() => navigate("about")}>
+            <BookOpen size={16} />
+            {txt(lang, "作品與方法", "Project & methods")}
+          </button>
+          <div className="sidebar-footer">
+            <span className="tiny-orb" />
+            STEM2Connect 2026
+          </div>
+        </div>
+      </aside>
+      {menuOpen && (
+        <button
+          className="menu-backdrop"
+          aria-label="Close navigation"
+          onClick={() => setMenuOpen(false)}
         />
-
-        <main className="content">
-          {!triage ? (
-            <DigitalTwin
-              env={activeEnv}
-              results={activeResults}
-              executed={activeExecuted}
-              onToggleExecuted={toggleActiveExecuted}
-              selectedDate={selectedDate}
-              isToday={isToday}
-              onStartTriage={startTriageWithLoader}
-              selectedOrgan={selectedOrgan}
-              onSelectOrgan={setSelectedOrgan}
-              onToggleStorm={isToday ? handleToggleStorm : undefined}
-            />
-          ) : (
-            <div className="triage-page">
-              <div className="triage-topbar">
-                <button id="btn-back" className="btn-ghost" onClick={backWithLoader}>
-                  <ArrowLeft size={15} /> {t('app.returnTwin')}
-                </button>
-
-                <div className="triage-check-strip">
-                  {[
-                    { k: 'pvt', label: lang === 'en' ? '01 PVT Reaction' : '01 PVT 反應' },
-                    { k: 'amsler', label: lang === 'en' ? '02 Amsler Vision' : '02 Amsler 視覺' },
-                    { k: 'rppg', label: lang === 'en' ? '03 Pulse / HRV' : '03 心血管脈搏' },
-                    { k: 'voice', label: lang === 'en' ? '04 Voice Stress' : '04 語音壓力' },
-                  ].map((item) => {
-                    const rItem = activeResults[item.k as keyof Results] as any
-                    const isDone = Boolean(rItem && !rItem.insufficient)
-                    const isInsufficient = Boolean(rItem?.insufficient)
-                    const pillClass = isDone ? 'done' : isInsufficient ? 'insufficient' : ''
-                    return (
-                      <span key={item.k} className={`triage-check-pill ${pillClass}`}>
-                        <i>{isDone ? '✓' : isInsufficient ? '⚠️' : '○'}</i> {item.label}
-                        {isInsufficient && <small className="pill-retest-tag">{lang === 'en' ? 'Retest' : '需重測'}</small>}
-                      </span>
-                    )
-                  })}
-                </div>
-
-                <span className={`triage-prog ${allDone ? 'all-done' : insufficientCount > 0 ? 'has-insufficient' : ''}`}>
-                  <ClipboardList size={14} />
-                  {isToday
-                    ? allDone
-                      ? t('app.allDone')
-                      : insufficientCount > 0
-                      ? (lang === 'en' ? 'Retest Required' : '包含需重測項目')
-                      : t('app.triageProgress')
-                    : `${shortDate} ${lang === 'en' ? 'Records' : '測驗紀錄'}`}
-                  <em>{validDone}/4</em>
-                </span>
-              </div>
-              <div className="triage-layout">
-                <div className="test-grid">
-                  <PvtTest results={activeResults} env={activeEnv} onResult={set('pvt')} />
-                  <AmslerTest results={activeResults} env={activeEnv} onResult={set('amsler')} />
-                  <RppgTest results={activeResults} env={activeEnv} onResult={set('rppg')} />
-                  <VoiceTest results={activeResults} env={activeEnv} onResult={set('voice')} />
-                </div>
-                <div className="triage-actions">
-                  <ActionHub
-                    env={activeEnv}
-                    results={activeResults}
-                    executed={activeExecuted}
-                    onToggleExecuted={toggleActiveExecuted}
-                    dateLabel={isToday ? t('app.today') : shortDate}
-                    readOnly={!isToday}
-                  />
-                </div>
-              </div>
+      )}
+      <div className="app-shell">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              className="icon-button mobile-menu"
+              aria-label="Menu / 選單"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <Menu size={22} />
+            </button>
+            <Building2 size={18} />
+            <label className="sr-only" htmlFor="hospital-select">
+              {txt(lang, "選擇模擬醫院", "Select fictional hospital")}
+            </label>
+            <div className="select-wrap">
+              <select
+                id="hospital-select"
+                value={hospitalId}
+                onChange={(e) => {
+                  setHospitalId(e.target.value);
+                  setBooking(null);
+                  setResourceTopic("all");
+                }}
+              >
+                {HOSPITALS.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {tr(h.name, lang)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} />
+            </div>
+          </div>
+          <div className="topbar-right">
+            <button
+              className="tour-button"
+              aria-label={txt(lang, "評審導覽", "Judge’s tour")}
+              onClick={startTour}
+            >
+              <Play size={14} />
+              <span>{txt(lang, "評審導覽", "Judge’s tour")}</span>
+            </button>
+            <button
+              className="language-button"
+              onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+              aria-label={txt(lang, "Switch to English", "切換繁體中文")}
+            >
+              {lang === "zh" ? "EN" : "繁中"}
+            </button>
+            <div className="profile">
+              <span className="avatar">{persona.initial}</span>
+              <label className="sr-only" htmlFor="persona-select">
+                {txt(lang, "示範角色", "Demo persona")}
+              </label>
+              <select
+                id="persona-select"
+                value={personaId}
+                onChange={(e) => setPersonaId(e.target.value)}
+              >
+                {PERSONAS.map((p) => (
+                  <option value={p.id} key={p.id}>
+                    {tr(p.name, lang)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </header>
+        <main id="main" tabIndex={-1}>
+          {storageError && (
+            <div className="alert error" role="alert">
+              {txt(
+                lang,
+                "瀏覽器無法保存資料。請先匯出，重新整理可能遺失。",
+                "Browser storage is unavailable. Export your data before refreshing.",
+              )}
             </div>
           )}
+          <div className="page-intro">
+            <div>
+              <div className="eyebrow">
+                <span />
+                {txt(lang, "給照顧別人的你", "FOR THE PEOPLE WHO CARE")}
+              </div>
+              <h1>{txt(lang, heading[page][0], heading[page][1])}</h1>
+              <p>{txt(lang, heading[page][2], heading[page][3])}</p>
+            </div>
+            {page === "home" && (
+              <div className="date-chip">
+                <CalendarDays size={17} />
+                {new Intl.DateTimeFormat(lang === "zh" ? "zh-TW" : "en-US", {
+                  month: "short",
+                  day: "numeric",
+                  weekday: "short",
+                }).format(displayDate)}
+              </div>
+            )}
+          </div>
+          {page === "home" && (
+            <HomePage
+              findSupport={(topic) => {
+                setResourceTopic(topic);
+                navigate("resources");
+              }}
+              lang={lang}
+              hospital={hospital}
+              records={records}
+              navigate={navigate}
+              breathing={() => setModal("breathing")}
+              sleep={() => {
+                setResourceTopic("sleep");
+                navigate("resources");
+              }}
+              bookings={bookings}
+              removeBooking={(id) => {
+                persist({
+                  ...state,
+                  bookings: state.bookings.filter((b) => b.id !== id),
+                });
+                setToast(
+                  txt(lang, "已移除模擬預約。", "Simulated booking removed."),
+                );
+              }}
+            />
+          )}
+          {page === "checkin" && (
+            <CheckInPage
+              key={`${hospitalId}-${personaId}`}
+              lang={lang}
+              today={today}
+              privacy={() => navigate("privacy")}
+              save={(values, note, immediate) => {
+                persist(
+                  upsertCheckIn(state, {
+                    id: crypto.randomUUID(),
+                    hospital: hospitalId,
+                    persona: personaId,
+                    date: localDate(),
+                    values,
+                    note,
+                    immediateSupport: immediate,
+                  }),
+                );
+                navigate("home");
+                setToast(
+                  txt(
+                    lang,
+                    "今天的自評已保存到此瀏覽器。",
+                    "Your check-in is saved in this browser.",
+                  ),
+                );
+                if (immediate || hasSafetyLanguage(note)) setModal("safety");
+              }}
+            />
+          )}
+          {page === "resources" && (
+            <ResourcesPage
+              key={hospitalId}
+              lang={lang}
+              hospital={hospital}
+              book={setBooking}
+              initialTopic={resourceTopic}
+            />
+          )}
+          {page === "insights" && (
+            <InsightsPage lang={lang} hospital={hospital} />
+          )}
+          {page === "privacy" && (
+            <PrivacyPage
+              lang={lang}
+              state={state}
+              reload={() => setModal("reset")}
+              remove={() => setModal("delete")}
+              message={setToast}
+            />
+          )}
+          {page === "about" && <AboutPage lang={lang} tour={startTour} />}
+          <footer className="main-footer">
+            <span>
+              <span className="footer-heart">♡</span>AURA Care ·{" "}
+              {txt(lang, "照顧照顧者", "Care for the people who care")}
+            </span>
+            <button onClick={() => setModal("safety")}>
+              {txt(lang, "需要立即支持？", "Need immediate support?")}
+            </button>
+            <span>
+              {txt(
+                lang,
+                "參賽原型 · 非醫療服務",
+                "Competition prototype · Not medical care",
+              )}
+            </span>
+          </footer>
         </main>
-        <CriteriaModal
-          results={activeResults}
-          env={activeEnv}
-          doneCount={done}
-          isToday={isToday}
-          shortDate={shortDate}
-          sol={missionDay(selectedDate)}
-          inTriage={triage}
-          onStartTriage={startTriageWithLoader}
-        />
       </div>
-    </CriteriaProvider>
-  )
+      {toast && (
+        <div className="toast" role="status">
+          <CheckCircle2 size={18} />
+          {toast}
+          <button
+            className="icon-button"
+            aria-label="Dismiss / 關閉"
+            onClick={() => setToast("")}
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+      {modal === "breathing" && (
+        <Modal
+          title={txt(lang, "給自己一分鐘", "A minute for yourself")}
+          close={close}
+        >
+          <Breathing lang={lang} />
+        </Modal>
+      )}
+      {modal === "safety" && (
+        <Modal
+          title={txt(lang, "先讓自己有人陪伴", "Put immediate support first")}
+          close={close}
+        >
+          <SafetyContent lang={lang} />
+        </Modal>
+      )}
+      {(modal === "reset" || modal === "delete") && (
+        <Modal
+          title={txt(
+            lang,
+            modal === "reset" ? "重新載入示範資料？" : "清除所有紀錄？",
+            modal === "reset"
+              ? "Reload the synthetic examples?"
+              : "Delete all records?",
+          )}
+          close={close}
+        >
+          <p>
+            {txt(
+              lang,
+              "將取代此瀏覽器所有示範醫院、角色的自評、備註與模擬預約。想保留請先匯出。",
+              "This replaces check-ins, notes and simulated bookings for all demo hospitals and personas in this browser. Export first to keep them.",
+            )}
+          </p>
+          <div className="modal-actions">
+            <button className="button secondary" onClick={close}>
+              {txt(lang, "取消", "Cancel")}
+            </button>
+            <button
+              className={`button ${modal === "delete" ? "danger" : "primary"}`}
+              onClick={() => {
+                persist(modal === "reset" ? seedState() : emptyState());
+                setToast(
+                  txt(
+                    lang,
+                    modal === "reset" ? "已載入模擬紀錄。" : "所有紀錄已清除。",
+                    modal === "reset"
+                      ? "Synthetic examples loaded."
+                      : "All records deleted.",
+                  ),
+                );
+                close();
+              }}
+            >
+              {txt(
+                lang,
+                modal === "reset" ? "確認重載" : "確認清除",
+                modal === "reset" ? "Reload examples" : "Delete records",
+              )}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {modal === "tour" && (
+        <Modal title={txt(lang, "評審導覽", "Judge’s tour")} close={close}>
+          <div className="tour-progress">
+            {tour.map((_, i) => (
+              <span key={i} className={i === tourStep ? "active" : ""} />
+            ))}
+          </div>
+          <span className="eyebrow">
+            {tourStep + 1} / {tour.length}
+          </span>
+          <h3 className="tour-title">{tour[tourStep].title}</h3>
+          <p>{tour[tourStep].body}</p>
+          <div className="modal-actions">
+            {tourStep > 0 && (
+              <button
+                className="button secondary"
+                onClick={() => setTourStep((s) => s - 1)}
+              >
+                {txt(lang, "上一步", "Back")}
+              </button>
+            )}
+            <button
+              className="button secondary"
+              onClick={() => {
+                navigate(tour[tourStep].page);
+                close();
+              }}
+            >
+              {txt(lang, "前往操作", "Try this step")}
+            </button>
+            <button
+              className="button primary"
+              onClick={() =>
+                tourStep === 3 ? close() : setTourStep((s) => s + 1)
+              }
+            >
+              {txt(
+                lang,
+                tourStep === 3 ? "完成" : "下一步",
+                tourStep === 3 ? "Done" : "Next",
+              )}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {booking && (
+        <Modal title={tr(booking.title, lang)} close={close}>
+          <span className="tag muted">
+            {txt(
+              lang,
+              "模擬預約 · 不會聯絡任何人",
+              "SIMULATED BOOKING · NO CONTACT MADE",
+            )}
+          </span>
+          <p>{tr(booking.description, lang)}</p>
+          <div className="booking-slot">
+            <CalendarDays size={22} />
+            <div>
+              <strong>{tr(booking.nextSlot, lang)}</strong>
+              <p>{tr(booking.format, lang)}</p>
+            </div>
+          </div>
+          <p>{tr(booking.access, lang)}</p>
+          <p className="fine-print">
+            {tr(booking.source, lang)} · {booking.updated}
+          </p>
+          <p className="alert info">
+            {txt(
+              lang,
+              "僅建立本機展示紀錄，不會送資料到醫院，也未安排醫療服務。",
+              "This creates a local demo record. No hospital receives data and no medical service is scheduled.",
+            )}
+          </p>
+          <div className="modal-actions">
+            <button className="button secondary" onClick={close}>
+              {txt(lang, "返回", "Back")}
+            </button>
+            <button
+              className="button primary"
+              disabled={bookings.some((b) => b.resource === booking.id)}
+              onClick={() => {
+                if (bookings.some((b) => b.resource === booking.id)) return;
+                persist({
+                  ...state,
+                  bookings: [
+                    ...state.bookings,
+                    {
+                      id: crypto.randomUUID(),
+                      hospital: hospitalId,
+                      persona: personaId,
+                      resource: booking.id,
+                      created: new Date().toISOString(),
+                    },
+                  ],
+                });
+                setToast(
+                  txt(
+                    lang,
+                    "已建立模擬預約，沒有送出資料。",
+                    "Simulated booking saved. No data was sent.",
+                  ),
+                );
+                close();
+              }}
+            >
+              <Check size={17} />
+              {bookings.some((b) => b.resource === booking.id)
+                ? txt(lang, "已有模擬預約", "Already saved")
+                : txt(lang, "建立模擬預約", "Save simulated booking")}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
 }
