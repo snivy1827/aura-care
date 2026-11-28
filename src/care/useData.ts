@@ -11,6 +11,8 @@ import {
   type Envelope,
 } from "./lifecycle";
 import { VAULT_KEY, writeVault, deleteVault } from "./vaultStorage";
+import { validDemoState } from "./demo";
+import { readApiResponse } from "./apiResponse";
 export type User = {
   id: string;
   username: string;
@@ -54,6 +56,7 @@ export function useData() {
     pending = useRef(0),
     queue = useRef<Promise<unknown>>(Promise.resolve());
   const [generation, setGeneration] = useState(0);
+  const [demoOnly, setDemoOnly] = useState(false);
   const vaultExpected = useRef<string | null>(null);
   const replace = useCallback((s: SavedState) => {
     current.current = s;
@@ -75,9 +78,7 @@ export function useData() {
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(12000),
     });
-    const value = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(value.error ?? `http_${response.status}`);
-    return value;
+    return readApiResponse(response);
   };
   const installAccount = async (session: { user: User; csrf: string }) => {
     csrf.current = session.csrf;
@@ -115,6 +116,7 @@ export function useData() {
         const runtime = await response.json();
         if (!active || runtime.backend !== true) return;
         setBackend(true);
+        setDemoOnly(runtime.demoOnly === true);
         const session = await api("session");
         if (active && session.user) await installAccount(session);
       } catch {
@@ -138,6 +140,15 @@ export function useData() {
     try {
       next = update(current.current);
       if (!validState(next)) throw new Error();
+      if (
+        demoOnly &&
+        modeRef.current === "account" &&
+        userRef.current &&
+        !validDemoState(next, userRef.current)
+      ) {
+        setError("mock_data_only");
+        return false;
+      }
     } catch {
       setError("invalid_records");
       return false;
@@ -178,6 +189,11 @@ export function useData() {
             expectedRevision: revision.current,
             data: next,
           });
+          if (
+            !Number.isSafeInteger(result.revision) ||
+            result.revision !== revision.current + 1
+          )
+            throw new Error("invalid_api_response");
           revision.current = result.revision;
         }
         if (atEpoch === epoch.current) {
@@ -344,6 +360,15 @@ export function useData() {
     const session = await api("login", "POST", { username, password });
     await installAccount(session);
   };
+  const createDemoAccount = async (hospital: string, persona: string) => {
+    if (!demoOnly || modeRef.current === "account")
+      throw new Error("demo_only");
+    return (await api("demo-account", "POST", {
+      hospital,
+      persona,
+      mockOnly: true,
+    })) as { username: string; password: string; expiresAt: string };
+  };
   const logout = async () => {
     await queue.current;
     await api("logout", "POST", {});
@@ -435,6 +460,8 @@ export function useData() {
     mode,
     loading,
     backend,
+    demoOnly,
+    createDemoAccount,
     user,
     saving,
     dirty,

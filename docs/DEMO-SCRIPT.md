@@ -1,6 +1,6 @@
 # Video plan — target 5:40, maximum 6:00
 
-English interface, readable desktop size. Use synthetic context/intervals, with provenance labels visible. Prepare a recording of the actual 3-minute task if showing its completion: disclose any time compression. Camera access is voluntary; do not film a person's face or private readings without their consent. This plan is not a claim that a human validation study took place.
+English interface, readable desktop size. Use https://aura-care-judges.pages.dev/ and a fictional night-shift nurse. Public accounts use synthetic signals only. Copy your demo key before recording and keep its full text out of the video. This plan is not a claim that a human validation study took place. The separate GitHub Pages/source build contains actual experimental tools; identify that environment explicitly if showing them.
 
 ## 0:00–0:30 — The problem
 
@@ -8,19 +8,19 @@ English interface, readable desktop size. Use synthetic context/intervals, with 
 
 > Hospital staff need more than another wellness questionnaire. A nurse after a night shift may want to understand changes in attention and recovery, then find the right hospital support. AURA Care connects measurement, personal patterns and the hospital's own resources.
 
-## 0:30–1:25 — Actual attention responses
+## 0:30–1:25 — A private demo workspace
 
-**Show:** Fictional sleep/shift context → 30-second practice → respond → result with the practice label. Point to the full 3-minute option.
+**Show:** Data & privacy → create isolated account → sign in → 14 check-ins and 56 synthetic records. Avoid filming the full access key.
 
-> This is actual browser response timing. The full task takes three minutes, inspired by PVT-B. It records response times, false starts, omissions and responses at or above the research reference of 355 milliseconds.
+> Each judge can create a separate synthetic account without sharing a public password or supplying real staff data. The server binds identity to this hospital and keeps records between sessions. Guest data is never silently uploaded.
 >
-> The short practice is explicitly excluded from analysis. Device latency matters, and this browser implementation is not the validated research instrument. It does not decide whether someone is fit for work.
+> The full source includes a three-minute browser attention task with a separate practice, an experimental camera pulse tool, and ECG/PPG interval processing. This public account environment deliberately uses built-in synthetic examples, so these numbers are not my personal measurements or a fitness-for-duty judgment.
 
 ## 1:25–2:15 — Physiological signals and honest quality
 
-**Show:** Camera controls and quality explanation → Try synthetic intervals → synthetic result label.
+**Show:** Measurements → Synthetic PVT → Synthetic resting pulse → ECG HRV summary. Keep synthetic labels visible.
 
-> The optional camera tool collects a local forehead signal for sixty seconds. It checks coverage, light, motion and periodicity. Insufficient signal gives no pulse number. Video is not recorded or uploaded, and camera pulse does not fabricate HRV.
+> Here are four synthetic record types. The source camera pipeline checks light, motion, coverage and periodicity, and insufficient signal produces no pulse number. It never fabricates HRV from average camera pulse. Camera capture and real device uploads are disabled in this public environment.
 >
 > Hospitals can map a device export to this JSON interval contract. Here I am deliberately using synthetic intervals. The same pipeline calculates mean rate, RMSSD, SDNN and artifact rejection. ECG HRV and PPG pulse variability stay separate. Short recordings do not enter relationship analysis.
 
@@ -28,7 +28,7 @@ English interface, readable desktop size. Use synthetic context/intervals, with 
 
 **Show:** Relationships & records → personal empty/insufficient state → Separate synthetic example → sleep/attention scatterplot → paired table → ECG HRV option.
 
-> Personal data starts empty. A correlation only appears after seven paired days; repeated trials on one day do not inflate the count. This separate fourteen-day example is synthetic and intentionally patterned to explain the interface.
+> These account records are marked synthetic and excluded from personal measured baselines. A personal correlation requires seven paired days; repeated trials on one day do not inflate the count. This separate fourteen-day example is synthetic and intentionally patterned to explain the interface.
 >
 > Six comparisons cover sleep, hours into the shift, caffeine, ECG HRV, PPG PRV, and nearby pulse/attention readings. Devices and methods stay separate; activity and duration rules exclude incomparable records. These are descriptive relationships, not evidence that sleep caused a result or that someone has a mental illness.
 
@@ -44,7 +44,7 @@ English interface, readable desktop size. Use synthetic context/intervals, with 
 
 **Show:** Data & privacy → Hospital insights → For hospitals.
 
-> Guest mode starts in page memory. I can choose encrypted local retention, inspect old check-in versions, preview scoped deletion and restore a backup. The optional account server is included for self-hosting and is not running on this public Pages site. Guest records are never silently uploaded on sign-in. The hospital view uses independent synthetic aggregates, never personal measurements; small-group suppression is not production anonymity.
+> I can save a fictional check-in, make an encrypted backup, preview deletion and restore it, then sign out and return to the same server records. The public account backend is live. Its database uses platform-managed encryption, while encrypted downloads use a separate passphrase. The hospital view uses independent synthetic aggregates; small-group suppression is not production anonymity.
 >
 > A hospital can deploy its own copy, replace the validated resource directory and map device exports. Live databases, rosters, sleep feeds, SSO and real booking systems are not connected. Those require a hospital-controlled backend and proper governance.
 

@@ -18,6 +18,14 @@ export function AccountPanel({
     [ack, setAck] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
+  const [issued, setIssued] = useState<{
+    username: string;
+    password: string;
+    expiresAt: string;
+  } | null>(null);
+  const [demoAck, setDemoAck] = useState(false);
+  const [demoHospital, setDemoHospital] = useState("qingchuan");
+  const [demoPersona, setDemoPersona] = useState("nurse");
   const [confirm, setConfirm] = useState<
       "vault" | "legacy" | "logout" | "reload" | null
     >(null),
@@ -73,6 +81,115 @@ export function AccountPanel({
         </h2>
         <span className="tag muted">{modeLabel(lang, d.mode)}</span>
       </div>
+      {d.demoOnly && d.mode !== "account" && (
+        <section className="legacy-notice">
+          <h3>
+            {txt(
+              lang,
+              "評審專用：建立獨立展示帳號",
+              "Judges: create your own demo account",
+            )}
+          </h3>
+          <p>
+            {txt(
+              lang,
+              "不需要電子郵件。每個帳號有自己的模擬資料，保存 30 天後到期。請先複製帳號與登入金鑰，再用下方表單登入；金鑰只顯示這一次，重新整理後不會保留。",
+              "No email needed. Each account has isolated synthetic records and expires after 30 days. Copy your username and access key before signing in below. The key is shown once and is not retained on refresh.",
+            )}
+          </p>
+          <div className="account-form">
+            <label>
+              {txt(lang, "模擬醫院", "Fictional hospital")}
+              <select
+                value={demoHospital}
+                onChange={(e) => setDemoHospital(e.target.value)}
+              >
+                <option value="qingchuan">Qingchuan</option>
+                <option value="harbor">Harbor</option>
+              </select>
+            </label>
+            <label>
+              {txt(lang, "模擬身分", "Fictional role")}
+              <select
+                value={demoPersona}
+                onChange={(e) => setDemoPersona(e.target.value)}
+              >
+                <option value="nurse">{txt(lang, "護理師", "Nurse")}</option>
+                <option value="admin">
+                  {txt(lang, "行政人員", "Administrator")}
+                </option>
+              </select>
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={demoAck}
+                onChange={(e) => setDemoAck(e.target.checked)}
+              />
+              {txt(
+                lang,
+                "我只使用模擬內容，不輸入真實員工資料。",
+                "I will use synthetic content only, without real employee data.",
+              )}
+            </label>
+            <button
+              className="button primary"
+              disabled={!demoAck || busy || d.loading || !!issued}
+              onClick={() =>
+                void run(
+                  async () => {
+                    const credentials = await d.createDemoAccount(
+                      demoHospital,
+                      demoPersona,
+                    );
+                    setIssued(credentials);
+                    setUsername(credentials.username);
+                    setLoginPassword(credentials.password);
+                  },
+                  txt(
+                    lang,
+                    "帳號已建立，請複製下方登入資訊。",
+                    "Account created. Copy the sign-in details below.",
+                  ),
+                )
+              }
+            >
+              {txt(lang, "建立我的展示帳號", "Create my demo account")}
+            </button>
+          </div>
+          {issued && (
+            <div className="account-form" role="status">
+              <label>
+                {txt(lang, "請複製帳號", "Copy username")}
+                <input readOnly value={issued.username} />
+              </label>
+              <label>
+                {txt(
+                  lang,
+                  "請複製登入金鑰（請勿使用自己的密碼）",
+                  "Copy access key (do not use a personal password)",
+                )}
+                <input readOnly value={issued.password} />
+              </label>
+              <p>
+                {txt(lang, "到期時間：", "Expires: ")}
+                {new Date(issued.expiresAt).toLocaleDateString(
+                  lang === "zh" ? "zh-TW" : "en-US",
+                )}
+              </p>
+              <button
+                className="button secondary"
+                onClick={() => {
+                  setUsername(issued.username);
+                  setLoginPassword(issued.password);
+                }}
+              >
+                {txt(lang, "填入下方登入表單", "Fill sign-in form below")}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
       <p>
         {txt(
           lang,
@@ -297,8 +414,12 @@ export function AccountPanel({
             <p>
               {txt(
                 lang,
-                "資料依後端驗證的帳號與醫院隔離；訪客／本機資料不會自動上傳。閒置十五分鐘會登出並清除此頁記憶體，保存失敗時請立即備份。這是可自行部署的帳密後端，院內 SSO 尚未設定。",
-                "Data is scoped by the server-verified account/hospital, without automatic guest/local upload. Fifteen minutes idle signs out and clears page memory; back up failed saves promptly. This self-hosted password backend does not yet have hospital SSO.",
+                d.demoOnly
+                  ? "這是獨立的模擬帳號；紀錄由伺服器依帳號與醫院隔離，30 天後帳號到期。請保留登入金鑰及需要的備份。閒置十五分鐘會登出；未連接真實院內資料庫或 SSO。"
+                  : "資料依後端驗證的帳號與醫院隔離；訪客／本機資料不會自動上傳。閒置十五分鐘會登出並清除此頁記憶體，保存失敗時請立即備份。這是可自行部署的帳密後端，院內 SSO 尚未設定。",
+                d.demoOnly
+                  ? "This isolated synthetic account expires after 30 days. Records are scoped by server-verified account/hospital. Keep your access key and needed backups. Fifteen minutes idle signs out; no real hospital database or SSO is connected."
+                  : "Data is scoped by the server-verified account/hospital, without automatic guest/local upload. Fifteen minutes idle signs out and clears page memory; back up failed saves promptly. This self-hosted password backend does not yet have hospital SSO.",
               )}
             </p>
             <div className="data-buttons">
@@ -343,58 +464,60 @@ export function AccountPanel({
                 </button>
               )}
             </div>
-            <details>
-              <summary>
-                {txt(lang, "變更帳號密碼", "Change account password")}
-              </summary>
-              <form
-                className="account-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void run(
-                    () => d.changePassword(oldPassword, newPassword),
-                    txt(
-                      lang,
-                      "密碼已更新，所有登入工作階段已撤銷，請重新登入。",
-                      "Password updated; all sessions revoked. Sign in again.",
-                    ),
-                  );
-                }}
-              >
-                <label>
-                  {txt(lang, "目前密碼", "Current password")}
-                  <input
-                    required
-                    type="password"
-                    autoComplete="current-password"
-                    value={oldPassword}
-                    onChange={(e) => setOldPassword(e.target.value)}
-                  />
-                </label>
-                <label>
-                  {txt(
-                    lang,
-                    "新密碼（至少 15 字元）",
-                    "New password (15+ characters)",
-                  )}
-                  <input
-                    required
-                    type="password"
-                    minLength={15}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                  />
-                </label>
-                <button
-                  className="button secondary"
-                  disabled={busy || d.saving || d.dirty}
+            {!d.demoOnly && (
+              <details>
+                <summary>
+                  {txt(lang, "變更帳號密碼", "Change account password")}
+                </summary>
+                <form
+                  className="account-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void run(
+                      () => d.changePassword(oldPassword, newPassword),
+                      txt(
+                        lang,
+                        "密碼已更新，所有登入工作階段已撤銷，請重新登入。",
+                        "Password updated; all sessions revoked. Sign in again.",
+                      ),
+                    );
+                  }}
                 >
-                  {txt(lang, "更新密碼並登出", "Update password & sign out")}
-                </button>
-              </form>
-            </details>
+                  <label>
+                    {txt(lang, "目前密碼", "Current password")}
+                    <input
+                      required
+                      type="password"
+                      autoComplete="current-password"
+                      value={oldPassword}
+                      onChange={(e) => setOldPassword(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {txt(
+                      lang,
+                      "新密碼（至少 15 字元）",
+                      "New password (15+ characters)",
+                    )}
+                    <input
+                      required
+                      type="password"
+                      minLength={15}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    className="button secondary"
+                    disabled={busy || d.saving || d.dirty}
+                  >
+                    {txt(lang, "更新密碼並登出", "Update password & sign out")}
+                  </button>
+                </form>
+              </details>
+            )}
           </>
         ) : (
           <form
@@ -414,15 +537,21 @@ export function AccountPanel({
             <h3>
               {txt(
                 lang,
-                "登入院方部署的帳號服務",
-                "Sign in to the deployed account service",
+                d.demoOnly ? "登入評審展示帳號" : "登入院方部署的帳號服務",
+                d.demoOnly
+                  ? "Sign in to your demo account"
+                  : "Sign in to the deployed account service",
               )}
             </h3>
             <p>
               {txt(
                 lang,
-                "帳號由部署管理者建立；密碼不存瀏覽器。這個後端未串接院內 SSO，正式試辦仍需院方審查。",
-                "Accounts are provisioned by the deployment operator; passwords are not stored in the browser. Hospital SSO and formal pilot approval remain separate work.",
+                d.demoOnly
+                  ? "請使用上方產生的帳號與隨機金鑰。這是公開模擬環境，未連接任何真實醫院資料庫。"
+                  : "帳號由部署管理者建立；密碼不存瀏覽器。這個後端未串接院內 SSO，正式試辦仍需院方審查。",
+                d.demoOnly
+                  ? "Use the generated username and random access key above. This public synthetic environment is not connected to any real hospital database."
+                  : "Accounts are provisioned by the deployment operator; passwords are not stored in the browser. Hospital SSO and formal pilot approval remain separate work.",
               )}
             </p>
             <label>
@@ -436,7 +565,11 @@ export function AccountPanel({
               />
             </label>
             <label>
-              {txt(lang, "密碼", "Password")}
+              {txt(
+                lang,
+                d.demoOnly ? "登入金鑰" : "密碼",
+                d.demoOnly ? "Access key" : "Password",
+              )}
               <input
                 autoComplete="current-password"
                 type="password"

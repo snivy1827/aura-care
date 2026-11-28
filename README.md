@@ -10,7 +10,11 @@ A configurable, bilingual hospital staff wellbeing starter combining measured at
 
 ## Try it
 
-Public demo: **https://snivy1827.github.io/aura-care/**
+Public account demo: **https://aura-care-judges.pages.dev/**
+
+Open **Data & privacy → Create my demo account**. Copy the generated username/access key, then sign in. Each judge receives isolated synthetic records (14 check-ins and 56 measurement examples), retained for a 30-day account lifetime. Test save → encrypted backup → clear → restore → sign out/in. No email, personal password or ChatGPT access is needed. [Cloud deployment and exact limits](docs/CLOUD-DEMO.md).
+
+The public account environment accepts built-in synthetic measurements and sample text only. Camera and real-device upload are disabled there. Full experimental measurement tools remain available in the source and the separate local-only [GitHub Pages build](https://snivy1827.github.io/aura-care/). The steps below describe that measurement build.
 
 No account, API key or ChatGPT access required. Switch English / Traditional Chinese in the header. The **Judge’s tour** includes measurements and relationships.
 
@@ -26,7 +30,7 @@ Start with **Measurements**: run a 30-second practice, or **Try synthetic interv
 
 ## Real account version
 
-The repo also includes a working Node 24/SQLite account backend with server-side account/hospital scoping, password hashing, protected cookie sessions, CSRF checks, encrypted record payloads and revision conflicts. It is **not running on the public Pages host**, and hospital SSO is not configured. There is no default account. Run `npm run build`, `npm run account:init`, `npm run account:add -- staff-demo qingchuan nurse`, then `npm start`; the provisioning command prompts for a hidden password. [Complete account/deployment/security guide](docs/ACCOUNT-SERVER.md).
+The deployed Cloudflare Pages/D1 demonstration uses random 256-bit access keys, protected cookie sessions, server-side account/hospital scoping, CSRF and revision checking. It stores only synthetic records; D1 provides managed encryption at rest. It is not a hospital identity system. The separate Node 24/SQLite backend supports operator-provisioned human passwords and application-encrypted record payloads. Run `npm run build`, `npm run account:init`, `npm run account:add -- staff-demo qingchuan nurse`, then `npm start`; provisioning prompts for a hidden password. Neither backend has hospital SSO configured. [Complete self-hosted guide](docs/ACCOUNT-SERVER.md).
 
 ## The problem and the product
 

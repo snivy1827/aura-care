@@ -8,7 +8,9 @@
 
 **Repository:** https://github.com/snivy1827/aura-care
 
-**Demo:** https://snivy1827.github.io/aura-care/
+**Demo:** https://aura-care-judges.pages.dev/
+
+Create an isolated synthetic judge account under Data & privacy. Copy its generated access key before signing in. Test save, encrypted backup, clear, restore and sign-out/re-login. The public account demo accepts built-in synthetic measurements only. Full experimental tools are also available in the separate [local-data measurement build](https://snivy1827.github.io/aura-care/).
 
 **Video:** Add your actual public/unlisted YouTube or Vimeo link. This is a draft, not a submitted entry.
 
@@ -34,7 +36,7 @@ Two fictional hospitals demonstrate different services. A separate hospital view
 
 The portal uses React, TypeScript and Vite, a validated JSON directory provider and hospital-scoped records. A small multinomial Naive Bayes classifier trained on 120 synthetic Chinese/English examples learns token likelihoods for five resource topics. It retrieves from the chosen hospital's configured directory and shows text clues and sources.
 
-The model runs entirely in the browser, without API keys or external inference. It does not generate medical advice. Uncertain inputs keep all options open; explicit safety-language rules run before ML. Those rules are limited and are not a crisis detection service. The public Pages app defaults to guest memory, with opt-in passphrase-encrypted local storage. The repo also includes a working self-hosted Node/SQLite password backend with account/hospital ownership, protected sessions, CSRF checks, encrypted record payloads and revision checking. It is not deployed on Pages; hospital SSO is not configured.
+The model runs entirely in the browser, without API keys or external inference. It does not generate medical advice. Uncertain inputs keep all options open; explicit safety-language rules run before ML. Those rules are limited and are not a crisis detection service. Guest mode uses page memory, with opt-in encrypted local storage. The deployed Cloudflare Pages/D1 account demo offers isolated synthetic records, random access keys, protected cookie sessions, CSRF and revision checking. The separate Node/SQLite password backend adds operator provisioning and application-encrypted records for self-hosting. Hospital SSO is not configured. Public accounts accept only built-in synthetic measurements; actual measurement tools remain in the separate local-data build.
 
 Users can keep check-in revisions, preview single/date-range deletion, undo once within the page, export scoped encrypted backups and preview merge/replace restoration. Signing in never silently uploads guest records. Existing plaintext records are detected without automatic deletion.
 

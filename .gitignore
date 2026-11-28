@@ -1,5 +1,8 @@
 # Logs
 .aura-data/
+.wrangler/
+cloud-dist/
+*.deployment.zip
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal

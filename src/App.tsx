@@ -490,24 +490,60 @@ export default function App() {
               )}
             </div>
           )}
+          {data.demoOnly && (
+            <div className="legacy-notice" role="note">
+              <strong>
+                {txt(
+                  lang,
+                  "公開評審環境 · 全部使用模擬資料",
+                  "Public judge environment · synthetic data only",
+                )}
+              </strong>
+              <p>
+                {txt(
+                  lang,
+                  "每個展示帳號獨立保存 30 天。可測試登入 → 新增紀錄 → 備份 → 清除 → 還原 → 登出再登入。未連接真實醫院資料。",
+                  "Each demo account has isolated records for 30 days. Try sign-in → save → back up → clear → restore → sign out and return. No real hospital data is connected.",
+                )}
+              </p>
+              <button
+                className="button secondary"
+                onClick={() => navigate("privacy")}
+              >
+                {txt(
+                  lang,
+                  data.mode === "account"
+                    ? "管理我的展示資料"
+                    : "建立／登入評審帳號",
+                  data.mode === "account"
+                    ? "Manage my demo records"
+                    : "Create / sign in to a judge account",
+                )}
+              </button>
+            </div>
+          )}
           {data.error && (
             <div className="alert error" role="alert">
               {txt(
                 lang,
-                data.error === "vault_conflict"
-                  ? "本機加密檔已被另一分頁修改，未覆寫該檔。請匯出本次紀錄，再鎖定／重新載入最新版本。"
-                  : data.error === "revision_conflict"
-                    ? "伺服器資料版本已改變。已停止覆寫；請先備份本次內容，再重新載入帳號資料。"
-                    : data.dirty
-                      ? "保存失敗，本次記憶體仍有變更。請先備份並檢查連線／登入。"
-                      : "無法確認帳號服務或資料狀態；請查看資料與登入。",
-                data.error === "vault_conflict"
-                  ? "Another tab changed the vault; it was not overwritten. Export this session, then lock/reload the latest version."
-                  : data.error === "revision_conflict"
-                    ? "Server data changed. Overwriting stopped. Back up this session before reloading account data."
-                    : data.dirty
-                      ? "Save failed; changes remain in memory. Back up and check connection/sign-in."
-                      : "Could not confirm account/data status; check Data & sign-in.",
+                data.error === "mock_data_only"
+                  ? "公開帳號只接受內建模擬量測與範例文字，這次內容未送出。實際量測請使用獨立本機環境。"
+                  : data.error === "vault_conflict"
+                    ? "本機加密檔已被另一分頁修改，未覆寫該檔。請匯出本次紀錄，再鎖定／重新載入最新版本。"
+                    : data.error === "revision_conflict"
+                      ? "伺服器資料版本已改變。已停止覆寫；請先備份本次內容，再重新載入帳號資料。"
+                      : data.dirty
+                        ? "保存失敗，本次記憶體仍有變更。請先備份並檢查連線／登入。"
+                        : "無法確認帳號服務或資料狀態；請查看資料與登入。",
+                data.error === "mock_data_only"
+                  ? "Public accounts accept built-in synthetic measurements and sample text only. This content was not sent. Use a separate local environment for actual measurements."
+                  : data.error === "vault_conflict"
+                    ? "Another tab changed the vault; it was not overwritten. Export this session, then lock/reload the latest version."
+                    : data.error === "revision_conflict"
+                      ? "Server data changed. Overwriting stopped. Back up this session before reloading account data."
+                      : data.dirty
+                        ? "Save failed; changes remain in memory. Back up and check connection/sign-in."
+                        : "Could not confirm account/data status; check Data & sign-in.",
               )}
             </div>
           )}
@@ -643,6 +679,7 @@ export default function App() {
               lang={lang}
               hospital={hospitalId}
               persona={personaId}
+              demoOnly={data.demoOnly}
               relationship={() => navigate("relationships")}
               save={async (m) => {
                 const saved = await persist((s) => ({
@@ -670,6 +707,7 @@ export default function App() {
             <CheckInPage
               key={`${data.generation}-${hospitalId}-${personaId}`}
               lang={lang}
+              demoOnly={data.demoOnly}
               storageDescription={modeLabel(lang, data.mode)}
               today={today}
               privacy={() => navigate("privacy")}
@@ -685,6 +723,7 @@ export default function App() {
                     note,
                     immediateSupport: immediate,
                     recordedAt: new Date().toISOString(),
+                    ...(data.demoOnly ? { simulated: true } : {}),
                   }),
                 );
                 navigate("home");

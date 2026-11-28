@@ -388,12 +388,14 @@ export function CheckInPage({
   save,
   privacy,
   storageDescription,
+  demoOnly = false,
 }: {
   lang: Lang;
   today: CheckIn | undefined;
   save: (values: number[], note: string, immediate: boolean) => void;
   privacy: () => void;
   storageDescription: string;
+  demoOnly?: boolean;
 }) {
   const [answers, setAnswers] = useState<(number | null)[]>(
       today?.values ?? [null, null, null, null, null],
@@ -473,6 +475,7 @@ export function CheckInPage({
         </label>
         <textarea
           id="checkin-note"
+          readOnly={demoOnly}
           value={note}
           maxLength={500}
           onChange={(e) => setNote(e.target.value)}
@@ -483,6 +486,15 @@ export function CheckInPage({
           )}
         />
         <div className="character-count">{note.length}/500</div>
+        {demoOnly && (
+          <p className="small-note">
+            {txt(
+              lang,
+              "公開帳號僅使用虛構情境；點選「填入夜班示範」加入範例文字。數字也請以虛構人物作答。",
+              "Public accounts use fictional scenarios only. Choose Night-shift example for sample text, and answer as a fictional person.",
+            )}
+          </p>
+        )}
         <label className="checkbox-row safety-check">
           <input
             type="checkbox"

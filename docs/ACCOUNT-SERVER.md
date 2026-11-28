@@ -1,5 +1,7 @@
 # Self-hosted account server and data lifecycle
 
+For the **already deployed synthetic judge accounts**, use [the Cloudflare demo](https://aura-care-judges.pages.dev/) and [CLOUD-DEMO.md](CLOUD-DEMO.md). This document describes the separate Node/SQLite password server; its password hashing and application-encryption details do not describe the Cloudflare demo's random-key authentication and D1-managed encryption.
+
 This repository now includes a **working password-authenticated backend**, not a frontend-only sign-in mock. The public GitHub Pages site remains an independent static demo with guest mode and an encrypted local vault. It does not host this account server. Hospital SSO, medical systems and staff identities have **not** been connected. Use fictional data until institutional review and deployment approval.
 
 ## Run the account version

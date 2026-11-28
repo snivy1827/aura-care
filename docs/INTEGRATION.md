@@ -43,7 +43,7 @@ In addition to directory loading, the **Measurements** page imports ECG RR or PP
 
 ## Future backend integration — not implemented
 
-**Working account storage is now included:** the optional Node/SQLite backend validates credentials, scopes every records operation to the server-verified account/hospital, encrypts record payloads and checks revisions. The public Pages site does not run it. [Deployment and exact boundaries](ACCOUNT-SERVER.md). The future work below concerns hospital identity/clinical/roster integrations, not the existence of a password backend.
+**Working account storage is now included:** the optional Node/SQLite backend validates credentials, scopes every records operation to the server-verified account/hospital, encrypts record payloads and checks revisions. A separate [public Cloudflare Pages/D1 deployment](CLOUD-DEMO.md) now supports isolated synthetic judge accounts with random access keys, secure sessions and revision checking; it uses D1-managed encryption rather than the Node server's application encryption. GitHub Pages remains the static measurement build. [Self-hosted boundaries](ACCOUNT-SERVER.md). Hospital identity/clinical/roster integrations remain future work.
 
 Start with reviewed support directories, not employee medical records. The current public JSON demonstrates the portal's data boundary; no hospital database, SSO or real appointment service is connected.
 

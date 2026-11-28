@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Activity, Camera, Download, Timer, Upload } from "lucide-react";
 import { txt, type Lang } from "./types";
+import { DemoMeasurements } from "./DemoMeasurements";
 import {
   analyzeRR,
   DEFAULT_CONTEXT,
@@ -20,6 +21,7 @@ type Props = {
   persona: string;
   save: (m: Measurement) => void;
   relationship: () => void;
+  demoOnly?: boolean;
 };
 export function MeasurementPage({
   lang,
@@ -27,6 +29,7 @@ export function MeasurementPage({
   persona,
   save,
   relationship,
+  demoOnly = false,
 }: Props) {
   const [context, setContext] = useState<Context>({ ...DEFAULT_CONTEXT });
   const [device, setDevice] = useState("Browser / keyboard");
@@ -134,6 +137,16 @@ export function MeasurementPage({
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  if (demoOnly)
+    return (
+      <DemoMeasurements
+        lang={lang}
+        hospital={hospital}
+        persona={persona}
+        save={save}
+        relationship={relationship}
+      />
+    );
   return (
     <>
       <section className="measurement-intro panel">
