@@ -38,7 +38,13 @@ import {
 } from "./types";
 import { SafetyContent, TrendChart } from "./ui";
 export type Page =
-  "home" | "checkin" | "resources" | "insights" | "privacy" | "about";
+  | "home"
+  | "checkin"
+  | "resources"
+  | "insights"
+  | "privacy"
+  | "about"
+  | "integration";
 
 export function HomePage({
   lang,
@@ -823,6 +829,25 @@ export function InsightsPage({
   const [department, setDepartment] = useState("all"),
     [shift, setShift] = useState("all"),
     c = cohortSummary(hospital.id, department, shift);
+  if (!["qingchuan", "harbor"].includes(hospital.id))
+    return (
+      <section className="panel suppression">
+        <h2>
+          {txt(
+            lang,
+            "此醫院尚未設定統計資料。",
+            "No aggregate data configured for this hospital.",
+          )}
+        </h2>
+        <p>
+          {txt(
+            lang,
+            "目前只有兩家範例醫院提供獨立合成統計。新增資源清單不會自動產生員工統計。",
+            "Only the two sample hospitals have synthetic aggregate fixtures. Adding a directory does not generate employee statistics.",
+          )}
+        </p>
+      </section>
+    );
   return (
     <>
       <div className="alert info">
@@ -1150,15 +1175,15 @@ export function AboutPage({ lang, tour }: { lang: Lang; tour: () => void }) {
         <h2>
           {txt(
             lang,
-            "有感受，有選擇，有下一步。",
-            "Notice. Choose. Reach support.",
+            "各院可自行部署的員工健康支持入口。",
+            "A starting point for every hospital’s staff support portal.",
           )}
         </h2>
         <p>
           {txt(
             lang,
-            "醫院員工知道怎麼照顧病人，卻不一定知道自己需要支持時，能去哪裡。AURA Care 把私人的自我覺察與各院支持資源放在同一個簡單入口。",
-            "Hospital staff know how to care for patients, yet finding support for themselves can be difficult. AURA Care connects private self-reflection with hospital-specific support in one simple place.",
+            "AURA Care 提供可共用的員工自評、資源導航與支持流程，讓各醫院以自己的院內資源建立入口。現版用兩家模擬醫院展示可替換資料清單，作為後續院內串接的開端。",
+            "AURA Care provides reusable staff check-ins, resource navigation and support workflows. Each hospital can build its own doorway using its reviewed resources. Two fictional hospitals demonstrate replaceable directories as a starting point for future integration.",
           )}
         </p>
         <button className="button primary" onClick={tour}>
@@ -1230,28 +1255,32 @@ export function AboutPage({ lang, tour }: { lang: Lang; tour: () => void }) {
         </section>
         <section className="panel">
           <h2>
-            {txt(lang, "原作品與本次改作", "Existing work & this adaptation")}
+            {txt(
+              lang,
+              "給醫院的導入起點",
+              "A starting point for hospital teams",
+            )}
           </h2>
           <p>
             {txt(
               lang,
-              "源自 RK-group-coder 團隊 NASA AURA-Space（MIT），沿用 React / TypeScript / Vite 基礎與健康儀表板探索。",
-              "Derived from RK-group-coder’s NASA AURA-Space (MIT), retaining the React / TypeScript / Vite foundation and health dashboard exploration.",
+              "共用入口流程，替換各院服務清單。標準化資料欄位包含名稱、主題、使用條件、來源與更新日期，讓院方能從小規模清單開始。",
+              "Reuse the portal workflow and replace the hospital’s directory. Standard fields cover service names, topics, access conditions, sources and update dates, allowing teams to start with a small reviewed list.",
             )}
           </p>
           <p>
             {txt(
               lang,
-              "本次由原團隊成員獨立改作：全新員工流程、兩院模擬資源、本機紀錄、資源分類模型、院方統計與隱私展示、雙語介面、測試及參賽文件。使用 OpenAI Codex 協作開發。",
-              "This solo adaptation by an original team member adds a new staff experience, two fictional directories, local records, resource routing, aggregate privacy demo, bilingual UI, tests and submission materials, with OpenAI Codex coding assistance.",
+              "現版可載入並驗證 JSON 資源設定；正式後端 API、登入與權限需由各院另外完成。OpenAI Codex 協助程式、文件與測試。",
+              "This version loads and validates JSON resource configuration. Real backend APIs, identity and authorization require hospital-specific implementation. OpenAI Codex assisted coding, documentation and tests.",
             )}
           </p>
           <a
-            href="https://github.com/snivy1827/nasa-space"
+            href="https://github.com/snivy1827/aura-care/blob/main/docs/INTEGRATION.md"
             target="_blank"
             rel="noreferrer"
           >
-            {txt(lang, "查看原作品", "View original project")}
+            {txt(lang, "查看導入文件", "Read the integration guide")}
             <ArrowUpRight size={14} />
           </a>
         </section>

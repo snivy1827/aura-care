@@ -2,9 +2,9 @@
 
 **Care for the people who care.**
 
-A bilingual hospital employee wellbeing prototype connecting private self-reflection to hospital-specific support, with explainable on-device AI.
+A configurable, bilingual staff wellbeing portal starter that hospitals can deploy and connect to their own reviewed support directories. Employee check-ins and explainable on-device resource navigation are the first demonstration workflow.
 
-**STEM2Connect AI Hackathon 2026 · Healthcare · Solo adaptation of our team's NASA AURA-Space project.**
+**Hospital-owned resources. A reusable staff doorway. · STEM2Connect 2026 · Healthcare**
 
 [繁體中文](README.zh-TW.md) · [Submission draft](docs/SUBMISSION.md) · [Demo script](docs/DEMO-SCRIPT.md) · [Methods & validation](docs/VALIDATION.md)
 
@@ -27,6 +27,17 @@ No account, API key or ChatGPT access required. Switch English / Traditional Chi
 A hospital employee may notice exhaustion or difficulty sleeping, yet not know which support service exists, how to access it, or whether it requires a manager's involvement. A generic wellbeing score does not answer those questions.
 
 AURA Care connects **notice → choose → reach support**: a short check-in, a readable personal pattern, and the selected hospital's source-labelled support resources. A separate hospital view illustrates conversations about working conditions without reading personal diaries. These are product hypotheses, not validated impact claims.
+
+## For hospital teams
+
+The product is a starting point for hospitals rather than a single fixed service directory. Open **For hospitals** in the app to inspect the loaded configuration, download the directory template and see the deployment path.
+
+1. Create your own copy and choose approved hosting.
+2. Edit `public/directories/hospitals.json` with reviewed service names, access conditions, sources and update dates. The app fetches and validates this configuration at startup; it is not limited to the two demonstration hospital IDs.
+3. Keep stable hospital IDs so locally saved records remain correctly scoped.
+4. For real integration, implement `HospitalDirectoryProvider.load()` through a hospital-owned backend. The existing JSON provider demonstrates the contract. Real identity, access control, medical records and booking remain separate work.
+
+The current demonstration uses synthetic JSON and does not connect to a real internal database. Never put database credentials, employee data or non-public documents in the public configuration. [Integration guide](docs/INTEGRATION.md).
 
 ## Working features
 
@@ -79,6 +90,8 @@ For Vercel/Netlify, use `npm run build`, output `dist/`. Vite defaults to `/`; `
 
 ## Source map
 
+Hospital onboarding is in `src/care/IntegrationPage.tsx`; `src/care/directory.ts` defines and validates the provider contract. The editable configuration is `public/directories/hospitals.json`, with provider tests in `tests/directory.test.mjs`.
+
 | File                  | Purpose                                                       |
 | --------------------- | ------------------------------------------------------------- |
 | `src/App.tsx`         | Navigation, hospital/persona selection, persistence, dialogs  |
@@ -100,15 +113,13 @@ Hospital view → separate fixed synthetic aggregates → minimum-group display 
 
 Custom reflection items are **not WHO-5 or a validated screening scale**; their average has no clinical cutoff. Role switches are **not authentication or authorization**. Anyone with this browser can inspect local data; this app does not encrypt it. Hospital fixtures do not derive from entered records. Minimum-group suppression is not a production anonymity guarantee and does not defend differencing attacks.
 
-Safety keywords can miss or misread language. No person monitors the app. No staff usability study, clinical validation, hospital integration or real booking workflow has been completed. Do not use the prototype for clinical, employment or performance decisions. See [future integration design](docs/INTEGRATION.md).
+Safety keywords can miss or misread language. No person monitors the app. No staff usability study, clinical validation, live hospital-system integration or real booking workflow has been completed. Do not use the prototype for clinical, employment or performance decisions. See the [hospital integration guide](docs/INTEGRATION.md).
 
-## Existing work and license
+## License and attribution
 
-Original: [RK-group-coder / NASA AURA-Space](https://github.com/snivy1827/nasa-space), baseline `272da2782f3bcc85a8c6d84da3751438c69ab0c2`, MIT. The solo participant is an original team member and has confirmed permission to adapt the team work.
+MIT. Copyright (c) 2026 RK-group-coder. The existing foundation is used with permission; original notices and Git history are retained. See [LICENSE](LICENSE).
 
-This edition retains the React/TypeScript/Vite foundation, original Git history and copyright. The active astronaut, radiation/bone and unvalidated voice/rPPG stress workflows have been replaced. Original implementation remains in parent history and the source repository.
-
-New here: employee UI, custom reflection, two fictional directories, local record/booking model, bilingual classifier, aggregate/privacy demo, data controls, tests, documentation and deployment. Credit the original team and disclose existing work on Devpost. MIT terms and original notices are retained.
+Competition-specific existing-work disclosure is in [the submission draft](docs/SUBMISSION.md). Product documentation focuses on the portal and hospital integration path.
 
 ## References
 

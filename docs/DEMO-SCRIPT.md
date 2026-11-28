@@ -8,7 +8,7 @@ English interface, readable desktop size. Reset synthetic examples first. Show w
 
 > Hospital employees care for everyone else. When they need support themselves, knowing where to start is not always easy. Imagine a nurse after several night shifts: sleep is poor, energy is low, and support services are scattered across different channels.
 >
-> AURA Care connects a short private reflection with a practical next step at that employee's own hospital.
+> AURA Care is a reusable staff support portal starter. Each hospital can connect its own reviewed resources, while employees get one clear doorway from reflection to support.
 
 ## 0:35–1:25 — Notice
 
@@ -52,18 +52,18 @@ English interface, readable desktop size. Reset synthetic examples first. Show w
 >
 > Tests cover routing, uncertainty, explicit safety language, scoped records, daily updates and small groups. Thirty synthetic development cases produced 26 correct routes and four abstentions. This is not independent validation.
 
-## 4:55–5:20 — Learning and attribution
+## 4:55–5:20 — How a hospital starts
 
-**Show:** Project & methods → Home.
+**Show:** For hospitals → loaded JSON configuration and download → Home.
 
-> This is my solo adaptation of our team's MIT-licensed NASA AURA-Space project. I retained the web foundation and rebuilt the employee workflows. I used OpenAI Codex for coding assistance, reviewed the logic, and tested the result.
+> A hospital can start from this open-source portal, replace the versioned directory configuration and deploy on its approved host. The app validates that data and keeps hospital records scoped. A real hospital backend can later implement the same provider contract; database credentials stay on the backend. SSO, authorization and real bookings remain future work.
 >
-> My main lesson: a convincing health interface is not evidence of a valid health claim. Next come staff interviews, independent usability testing and reviewed hospital integration. AURA Care helps a caregiver notice a need, choose support, and take one small next step.
+> I used OpenAI Codex for coding assistance, reviewed the logic and tested the result. My main lesson was to make data boundaries and uncertainty visible. AURA Care gives hospitals a starting point and gives caregivers a practical next step.
 
 ## 錄製提醒
 
 - 用自己的話，慢慢講，預留剪輯時間，總長約 5:00–5:40。
 - 不加入未做的訪談、引言、節省時間或健康成效。
 - 畫面要能讀清楚來源與題目，不拍私人分頁／真實健康資料。
-- 原團隊保留致謝，這次只列真正參賽者。
+- 授權與必要既有程式揭露放在文件，影片主線聚焦醫院如何使用入口。
 - 完成影片後上傳公開／不公開連結 YouTube 或 Vimeo，將真實網址放入 Devpost。

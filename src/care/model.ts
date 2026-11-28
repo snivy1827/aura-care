@@ -137,9 +137,8 @@ export const TRAINING: Record<Exclude<Topic, "general">, string[]> = {
 
 export function tokenize(text: string): string[] {
   const normalized = text.toLowerCase().normalize("NFKC");
-  const english = (normalized.match(/[a-z]+/g) ?? []).filter(
-    (w) => w.length > 2,
-  );
+  const englishTokens: string[] = normalized.match(/[a-z]+/g) ?? [];
+  const english = englishTokens.filter((w) => w.length > 2);
   const chinese: string[] = [];
   for (const chunk of normalized.match(/[\u3400-\u9fff]+/g) ?? []) {
     for (let i = 0; i < chunk.length; i++) {

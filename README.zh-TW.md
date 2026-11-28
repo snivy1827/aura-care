@@ -1,6 +1,6 @@
 # AURA Care｜照顧照顧者
 
-醫院員工自我覺察與支持資源導航原型。由 NASA 原團隊成員獨立改作，參加 STEM2Connect 2026 Healthcare。
+各醫院可自行部署、替換院內資源並延伸串接的員工健康支持入口範本。自評、趨勢與 AI 資源導航，是第一個可操作的示範用途。
 
 公開展示：https://snivy1827.github.io/aura-care/ 。不需登入、API 金鑰或 ChatGPT。
 
@@ -14,6 +14,12 @@
 6. 資料與隱私可匯出、清除或重載。右上角切換英文，亦支援手機。
 
 所有醫院、時段、服務、初始紀錄均為虛構。沒有真人通報或真實預約，勿輸入真實健康資料。
+
+## 醫院如何開始
+
+開啟網站的「醫院導入」，下載 JSON 清單範本。建立自己的 repo 與部署後，修改 `public/directories/hospitals.json` 即可設定院名、服務、時段、使用條件、來源與更新日期；程式會載入並驗證資料，也支援新增醫院 ID。
+
+現版可運作的是 JSON 清單載入。未來可實作 `HospitalDirectoryProvider`，由院方受控後端讀取內部系統，回傳相同標準結構。正式資料庫、登入、權限、個人健康紀錄與真實預約尚未串接。不要把資料庫憑證或非公開資料放在前端設定。
 
 ## 技術
 
@@ -36,4 +42,4 @@ npm run dev
 
 [英文參賽文案](docs/SUBMISSION.md) · [展示腳本](docs/DEMO-SCRIPT.md) · [競賽分析](docs/COMPETITION-STRATEGY.zh-TW.md) · [驗證紀錄](docs/VALIDATION.md) · [串接設計](docs/INTEGRATION.md)
 
-原作品：[NASA AURA-Space](https://github.com/snivy1827/nasa-space)，RK-group-coder，MIT。本次保留版權與歷史，區分個人改作範圍。OpenAI Codex 協助程式、文件與測試，產品未呼叫 OpenAI API。
+MIT，保留 RK-group-coder 原版權與 Git 歷史，詳見 LICENSE。OpenAI Codex 協助程式、文件與測試，產品未呼叫 OpenAI API。參賽用的最低必要既有程式揭露另列於提交草稿。

@@ -2,7 +2,7 @@
 
 **Name:** AURA Care
 
-**Tagline:** Care for the people who care: private check-ins and local AI navigation to hospital-specific support.
+**Tagline:** A deployable staff wellbeing portal starter: each hospital’s resources, one supportive doorway.
 
 **Track:** Healthcare
 
@@ -14,25 +14,27 @@
 
 ## Inspiration
 
-Hospital employees care for others, yet finding support for themselves can be difficult. A service may exist while its name, hours, referral process or confidentiality boundaries remain unclear. As an original member of a NASA Space Apps team, I wanted to bring our health-interface exploration into an everyday hospital context.
+Hospital employees care for others, yet finding support for themselves can be difficult. A service may exist while its name, hours, referral process or confidentiality boundaries remain unclear. Hospitals need a reusable doorway they can connect to their own reviewed resources, rather than another fixed external wellness directory.
 
 My hypothesis is that a brief moment of reflection should lead to a practical, understandable support option, without turning feelings into a performance score. I have not yet validated this hypothesis through staff interviews or a real deployment.
 
 ## What it does
 
-AURA Care connects five short reflection items to personal trends and a hospital-specific directory. Employees describe a need in their own words, inspect a relevant service's source and access conditions, save a simulated booking, and control their browser records.
+AURA Care is a configurable portal starter for hospital teams. Staff check-ins, personal trends and AI resource navigation demonstrate its first workflow. Hospitals can deploy their own copy, replace a versioned JSON directory, and later connect a hospital-owned backend through the directory provider interface. Real internal databases are not connected in this prototype.
+
+Employees describe a need in their own words, inspect a relevant service's source and access conditions, save a simulated booking, and control their browser records.
 
 Two fictional hospitals demonstrate different services. A separate hospital view uses independent synthetic aggregates, suppressing groups below five. It never reads the personal entries typed in the employee view. All data and services are fictional; no medical service, notification or appointment takes place.
 
 ## How I built it
 
-I retained our team's React/TypeScript/Vite foundation and redesigned the active application. A small multinomial Naive Bayes classifier trained on 120 synthetic Chinese/English examples learns token likelihoods for five resource topics. It then retrieves from the chosen hospital's fixture directory and shows text clues and sources.
+The portal uses React, TypeScript and Vite, a validated JSON directory provider and hospital-scoped records. A small multinomial Naive Bayes classifier trained on 120 synthetic Chinese/English examples learns token likelihoods for five resource topics. It retrieves from the chosen hospital's configured directory and shows text clues and sources.
 
 The model runs entirely in the browser, without API keys or external inference. It does not generate medical advice. Uncertain inputs keep all options open; explicit safety-language rules run before ML. Those rules are limited and are not a crisis detection service. Records use localStorage; GitHub Pages hosts the standard static application independently of ChatGPT.
 
 ## Challenges
 
-The original astronaut interface had simulated histories and heuristic signals. Reusing those as evidence of mental illness would be misleading. I replaced the active voice/rPPG stress path with clearly labelled custom self-reflection and narrowed AI to finding support resources.
+The main challenge was making the portal reusable across hospitals without mixing service directories or implying a database connection that does not exist. A versioned configuration, stable hospital IDs and schema validation make that boundary explicit. I kept self-reflection separate from clinical assessment and limited AI to finding support resources.
 
 I also separated hospital aggregate fixtures from employee entries so that demonstrating organizational insight did not imply managers could read personal diaries. Production privacy engineering remains future work.
 
@@ -54,9 +56,7 @@ OpenAI Codex assisted refinement, implementation, debugging, tests and documenta
 
 ## Existing work disclosure
 
-Solo adaptation by an original member of RK-group-coder's NASA AURA-Space team, with permission. Source: https://github.com/snivy1827/nasa-space; baseline `272da2782f3bcc85a8c6d84da3751438c69ab0c2`; MIT.
-
-Existing: React/TypeScript/Vite foundation, astronaut health dashboard exploration and original history. New: employee workflow/UI, custom reflection, fictional hospital directories, local records/bookings, bilingual classification model, aggregate/privacy demo, data controls, tests, documentation and deployment. Original active astronaut/voice/rPPG workflows are replaced. Original copyright is retained. Do not list the original team as current participants in this solo entry.
+Reused foundation: an existing MIT-licensed React/TypeScript/Vite codebase by RK-group-coder, used with permission. Original copyright and license are retained. New work for this submission includes the hospital portal workflow, employee self-reflection, configurable directories and provider validation, scoped records/bookings, bilingual resource classifier, aggregate/privacy demonstration, data controls, tests and deployment. This is a solo submission.
 
 ## Before submitting
 

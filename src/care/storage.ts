@@ -1,4 +1,5 @@
 import type { CheckIn, SavedState } from "./types";
+import { validHospitalId } from "./directory.ts";
 export const STORAGE_KEY = "aura-care-demo-v1";
 export const emptyState = (): SavedState => ({
   version: 1,
@@ -21,7 +22,7 @@ export function validState(value: unknown): value is SavedState {
       (c) =>
         c &&
         typeof c.id === "string" &&
-        ["qingchuan", "harbor"].includes(c.hospital) &&
+        validHospitalId(c.hospital) &&
         ["nurse", "admin"].includes(c.persona) &&
         /^\d{4}-\d{2}-\d{2}$/.test(c.date) &&
         Array.isArray(c.values) &&

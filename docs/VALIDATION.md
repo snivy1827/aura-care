@@ -4,7 +4,7 @@ Prototype verification only; not clinical, regulatory, independent product or se
 
 ## Automated
 
-`npm run check`: TypeScript plus 22 Node tests. Coverage: development-set separation, routing, abstention, explicit safety-language counterexamples, bilingual tokenization, synthetic record validity, same-day updates, hospital/persona scoping, corrupt structures, transparent averages, aggregate suppression, independence from personal inputs, local dates, and explicit reporting of browser storage failures.
+`npm run check`: TypeScript plus 35 Node tests. Coverage: development-set separation, routing, abstention, explicit safety-language counterexamples, bilingual tokenization, synthetic record validity, same-day updates, hospital/persona scoping, corrupt structures, transparent averages, aggregate suppression, independence from personal inputs, local dates, explicit reporting of browser storage failures, directory schema validation, custom hospital IDs, duplicate IDs, invalid dates, missing sources and failed/malformed JSON requests.
 
 Local production build and TypeScript checks passed with Node 24.22.3 and the available pnpm runtime. GitHub Actions verifies the npm installation/check/build path; inspect the Actions run for the exact commit and remote outcome.
 
@@ -39,6 +39,7 @@ These cases were not tuned away after this benchmark. No clinical accuracy, sens
 - English interface and explicit safety-language prompt.
 - 1440×1000 desktop and 390×844 mobile: navigation and check-in, no horizontal document overflow.
 - No browser console errors during checked flows.
+- Hospital onboarding renders in both languages under the production Pages base; `JSON CONFIG` confirms the versioned directory was loaded, and the template link points to that deployed configuration path.
 
 ## Known limits
 

@@ -1,8 +1,45 @@
-# Future integration design — not implemented
+# Hospital portal integration guide
 
-Currently all directories come from `HOSPITALS` fixtures; no hospital backend is connected.
+## Working in this version
 
-Start with reviewed support directories, not employee medical records. Required fields already appear in `Resource`: stable ID, hospital ID, bilingual name/description, topic, access conditions, hours, reviewed source/update date.
+The app fetches `public/directories/hospitals.json` at startup, validates the document and loads its hospital/service list into the portal. The shipped file contains two fictional hospitals. Hospital IDs are configurable; adding another valid ID does not require changing the employee workflow or local record validator.
+
+If the configuration request or validation fails, the app explicitly warns and shows built-in synthetic fixtures. It never claims a successful live hospital connection.
+
+The **For hospitals** page shows the loaded hospitals and provides a downloadable JSON example.
+
+## Start with your own deployment
+
+1. Copy/fork this repository and run `npm ci`.
+2. Edit `public/directories/hospitals.json`. Preserve stable IDs when updating an existing deployment so records stay scoped correctly.
+3. Run `npm run check` and `npm run build`; publish `dist/` on approved hosting. Adjust Vite's Pages base if the repo name changes.
+4. Test hospital switching, directory content, invalid configuration handling and the employee workflow using fictional data.
+
+Everything under `public/` is public. Do not place credentials, real health records, private intranet documents or employee details in this file.
+
+## Directory contract
+
+Root: `{ "version": 1, "hospitals": [...] }`.
+
+Each hospital requires a unique stable `id`, bilingual `name` and `short`, hex `accent`, and a nonempty `resources` array. Each resource requires a globally unique `id`, a supported `topic`, bilingual `title`, `description`, `format`, `hours`, `access`, `nextSlot`, `source`, and a real `YYYY-MM-DD` `updated` date.
+
+Supported topics: `sleep`, `workload`, `relationships`, `emotions`, `practical`, `general`. IDs use lowercase ASCII letters/digits/hyphens, start with a letter, and contain at most 64 characters. Both `zh` and `en` text fields are required. See the downloadable configuration for a complete example.
+
+`src/care/directory.ts` exports `parseDirectory()` and the `HospitalDirectoryProvider` interface:
+
+```ts
+interface HospitalDirectoryProvider {
+  load(signal?: AbortSignal): Promise<Hospital[]>;
+}
+```
+
+The included `jsonDirectoryProvider(url)` implements this interface and validates the response. A future hospital adapter can implement the same interface through a hospital-owned backend. Authentication, authorization and database access must be designed for that deployment; changing a frontend URL alone does not provide them.
+
+New hospitals have no synthetic personal history or aggregate statistics by default. Loading their service directory does not invent employee health data.
+
+## Future backend integration — not implemented
+
+Start with reviewed support directories, not employee medical records. The current public JSON demonstrates the portal's data boundary; no hospital database, SSO or real appointment service is connected.
 
 ```text
 Employee browser → authenticated app backend → read-only approved hospital API

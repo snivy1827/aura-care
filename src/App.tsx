@@ -20,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { HOSPITALS, PERSONAS } from "./care/data";
+import { jsonDirectoryProvider } from "./care/directory";
+import { IntegrationPage } from "./care/IntegrationPage";
 import { hasSafetyLanguage } from "./care/model";
 import {
   currentRecords,
@@ -35,6 +37,7 @@ import {
   tr,
   txt,
   type Lang,
+  type Hospital,
   type Resource,
   type SavedState,
   type Topic,
@@ -56,6 +59,7 @@ const NAV = [
   { id: "resources", icon: Sparkles, zh: "尋找支持", en: "Find support" },
   { id: "insights", icon: Users, zh: "院方洞察", en: "Hospital insights" },
   { id: "privacy", icon: ShieldCheck, zh: "資料與隱私", en: "Data & privacy" },
+  { id: "integration", icon: Building2, zh: "醫院導入", en: "For hospitals" },
 ] as const;
 type ModalKind = "safety" | "breathing" | "reset" | "delete" | "tour" | null;
 export default function App() {
@@ -81,6 +85,30 @@ export default function App() {
   const [page, setPage] = useState<Page>("home"),
     [hospitalId, setHospitalId] = useState("qingchuan"),
     [personaId, setPersonaId] = useState("nurse");
+  const [hospitals, setHospitals] = useState<Hospital[]>(HOSPITALS);
+  const [directorySource, setDirectorySource] = useState<
+    "loading" | "json" | "fallback"
+  >("loading");
+  useEffect(() => {
+    const controller = new AbortController();
+    const provider = jsonDirectoryProvider(
+      `${import.meta.env.BASE_URL}directories/hospitals.json`,
+    );
+    provider
+      .load(controller.signal)
+      .then((list) => {
+        if (controller.signal.aborted) return;
+        setHospitals(list);
+        setHospitalId((current) =>
+          list.some((h) => h.id === current) ? current : list[0].id,
+        );
+        setDirectorySource("json");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDirectorySource("fallback");
+      });
+    return () => controller.abort();
+  }, []);
   const [state, setState] = useState<SavedState>(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) ? loadState() : seedState();
@@ -99,7 +127,7 @@ export default function App() {
     setModal(null);
     setBooking(null);
   }, []);
-  const hospital = HOSPITALS.find((h) => h.id === hospitalId)!,
+  const hospital = hospitals.find((h) => h.id === hospitalId) ?? hospitals[0],
     persona = PERSONAS.find((p) => p.id === personaId)!,
     records = currentRecords(state, hospitalId, personaId),
     today = records.find((r) => r.date === localDate()),
@@ -135,8 +163,8 @@ export default function App() {
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
     document.title = txt(
       lang,
-      "AURA Care｜照顧你的每一天",
-      "AURA Care | Care for the people who care",
+      "AURA Care｜醫院員工健康支持入口",
+      "AURA Care | Hospital staff support portal starter",
     );
   }, [lang]);
   const startTour = () => {
@@ -219,8 +247,14 @@ export default function App() {
     about: [
       "讓支持，更靠近照顧者。",
       "Bringing support closer to caregivers.",
-      "AURA Care：醫院員工自我覺察與支持資源導航。",
-      "AURA Care: hospital staff check-ins and support navigation.",
+      "各醫院可自行部署、替換院內資源的員工健康支持入口範本。",
+      "A deployable starter for hospitals to connect their own staff support resources.",
+    ],
+    integration: [
+      "從本院的資源，建立支持入口。",
+      "Build your hospital’s doorway to support.",
+      "共用入口流程，資料與導入由各醫院掌握。",
+      "Reuse the portal workflow. Each hospital controls its own data and rollout.",
     ],
   };
   return (
@@ -340,7 +374,7 @@ export default function App() {
                   setResourceTopic("all");
                 }}
               >
-                {HOSPITALS.map((h) => (
+                {hospitals.map((h) => (
                   <option key={h.id} value={h.id}>
                     {tr(h.name, lang)}
                   </option>
@@ -392,6 +426,43 @@ export default function App() {
                 "瀏覽器無法保存資料。請先匯出，重新整理可能遺失。",
                 "Browser storage is unavailable. Export your data before refreshing.",
               )}
+            </div>
+          )}
+          {directorySource === "fallback" && (
+            <div className="alert error" role="alert">
+              {txt(
+                lang,
+                "醫院資源設定載入失敗，目前使用內建模擬清單；請確認設定檔。",
+                "Directory configuration could not load. Built-in synthetic fixtures are shown; check the configuration file.",
+              )}
+            </div>
+          )}
+          {page === "home" && (
+            <div className="platform-banner">
+              <Building2 size={19} />
+              <div>
+                <strong>
+                  {txt(
+                    lang,
+                    "各院可自行部署的員工健康支持入口",
+                    "A deployable staff support portal for every hospital",
+                  )}
+                </strong>
+                <span>
+                  {txt(
+                    lang,
+                    "替換院內資源清單，從這個範本開始。",
+                    "Connect your own directory. Start with this open-source template.",
+                  )}
+                </span>
+              </div>
+              <button
+                className="text-button"
+                onClick={() => navigate("integration")}
+              >
+                {txt(lang, "醫院如何使用", "How hospitals can use it")}
+                <ChevronRight size={15} />
+              </button>
             </div>
           )}
           <div className="page-intro">
@@ -501,6 +572,13 @@ export default function App() {
             />
           )}
           {page === "about" && <AboutPage lang={lang} tour={startTour} />}
+          {page === "integration" && (
+            <IntegrationPage
+              lang={lang}
+              hospitals={hospitals}
+              source={directorySource}
+            />
+          )}
           <footer className="main-footer">
             <span>
               <span className="footer-heart">♡</span>AURA Care ·{" "}

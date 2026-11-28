@@ -2490,3 +2490,140 @@ textarea::placeholder {
     width: 100%;
   }
 }
+.platform-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f0edf8;
+  border: 1px solid #e4dbef;
+  border-radius: 11px;
+  padding: 15px 18px;
+  margin-bottom: 25px;
+  color: #88649e;
+}
+.platform-banner > div {
+  flex: 1;
+}
+.platform-banner strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #79568f;
+}
+.platform-banner span {
+  display: block;
+  font-size: 0.75rem;
+  margin-top: 4px;
+  color: #82708e;
+}
+.platform-banner .text-button {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.integration-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+.configuration-panel {
+  margin: 22px 0;
+}
+.directory-summary {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.directory-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9372a8;
+  font-size: 0.875rem;
+}
+.directory-summary strong {
+  font-weight: 500;
+}
+.directory-summary > div > span {
+  margin-left: auto;
+  color: #82708e;
+  font-size: 0.8rem;
+}
+.integration-architecture h2 {
+  font-size: 1rem;
+  color: #7f5c96;
+}
+.architecture-flow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0;
+}
+.architecture-flow span {
+  padding: 14px;
+  background: #f5effa;
+  border-radius: 9px;
+  color: #88669e;
+  font-size: 0.85rem;
+  flex: 1;
+  text-align: center;
+}
+.architecture-flow b {
+  color: #bca6cb;
+  font-weight: 400;
+}
+.integration-architecture p {
+  font-size: 0.875rem;
+  color: #82708e;
+}
+.sidebar {
+  overflow-y: auto;
+}
+.sidebar-bottom {
+  flex-shrink: 0;
+}
+@media (max-width: 1050px) {
+  .integration-steps {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .platform-banner {
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+  .platform-banner > div {
+    min-width: 210px;
+  }
+  .platform-banner .text-button {
+    margin-left: 31px;
+  }
+  .architecture-flow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .architecture-flow b {
+    text-align: center;
+    transform: rotate(90deg);
+  }
+}
+.brand {
+  font-size: 1.25rem;
+  gap: 9px;
+  margin-left: 7px;
+  margin-right: 5px;
+  flex-shrink: 0;
+}
+.brand-symbol {
+  width: 36px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.brand small {
+  white-space: nowrap;
+  font-size: 0.4rem;
+  letter-spacing: 0.09em;
+}
