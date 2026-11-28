@@ -10,7 +10,7 @@ import {
   KINDS,
   type Envelope,
 } from "./lifecycle";
-export const VAULT_KEY = "aura-care-encrypted-v1";
+import { VAULT_KEY, writeVault, deleteVault } from "./vaultStorage";
 export type User = {
   id: string;
   username: string;
@@ -54,6 +54,7 @@ export function useData() {
     pending = useRef(0),
     queue = useRef<Promise<unknown>>(Promise.resolve());
   const [generation, setGeneration] = useState(0);
+  const vaultExpected = useRef<string | null>(null);
   const replace = useCallback((s: SavedState) => {
     current.current = s;
     setState(s);
@@ -162,7 +163,14 @@ export function useData() {
             key.current,
             salt.current,
           );
-          localStorage.setItem(VAULT_KEY, JSON.stringify(envelope));
+          const raw = JSON.stringify(envelope);
+          await writeVault(
+            localStorage,
+            navigator.locks,
+            vaultExpected.current,
+            raw,
+          );
+          vaultExpected.current = raw;
           volatileVault.current = null;
         } else if (account) {
           if (blocked.current) throw new Error("revision_conflict");
@@ -200,7 +208,25 @@ export function useData() {
       { format: "aura-care-local-vault", version: 1, data: current.current },
       password,
     );
-    localStorage.setItem(VAULT_KEY, JSON.stringify(result.envelope));
+    // Derivation is asynchronous: include any entries added while it was running.
+    let snapshot: SavedState, raw: string;
+    do {
+      snapshot = current.current;
+      raw = JSON.stringify(
+        await seal(
+          { format: "aura-care-local-vault", version: 1, data: snapshot },
+          result.key,
+          result.envelope.salt,
+        ),
+      );
+    } while (snapshot !== current.current);
+    try {
+      await writeVault(localStorage, navigator.locks, null, raw);
+    } catch (e) {
+      setHasVault(exists(VAULT_KEY));
+      throw e;
+    }
+    vaultExpected.current = raw;
     key.current = result.key;
     salt.current = result.envelope.salt;
     setHasVault(true);
@@ -211,9 +237,9 @@ export function useData() {
   const unlock = async (password: string) => {
     if (modeRef.current === "account") throw new Error("sign_out_first");
     await queue.current;
-    const envelope =
-      volatileVault.current ??
-      JSON.parse(localStorage.getItem(VAULT_KEY) ?? "null");
+    const storedRaw = localStorage.getItem(VAULT_KEY),
+      recovering = !!volatileVault.current;
+    const envelope = volatileVault.current ?? JSON.parse(storedRaw ?? "null");
     const result = await decrypt(envelope, password),
       v = result.value;
     if (
@@ -222,17 +248,24 @@ export function useData() {
       !validState(v.data)
     )
       throw new Error("invalid_vault");
+    if (!recovering && localStorage.getItem(VAULT_KEY) !== storedRaw)
+      throw new Error("vault_conflict");
+    const conflicted = recovering && storedRaw !== vaultExpected.current;
     epoch.current++;
     key.current = result.key;
     salt.current = envelope.salt;
-    changeMode("vault");
+    changeMode(conflicted ? "memory" : "vault");
     userRef.current = null;
     setUser(null);
-    setError("");
+    setError(conflicted ? "vault_conflict" : "");
     setDirty(false);
     replace(normalizeState(v.data));
     setGeneration((g) => g + 1);
-    if (volatileVault.current) await save((s) => s);
+    if (!recovering) vaultExpected.current = storedRaw;
+    if (conflicted) {
+      key.current = null;
+      volatileVault.current = null;
+    } else if (volatileVault.current) await save((s) => s);
   };
   const lock = async () => {
     await queue.current;
@@ -244,10 +277,17 @@ export function useData() {
         salt.current,
       );
       try {
-        localStorage.setItem(VAULT_KEY, JSON.stringify(volatileVault.current));
+        const raw = JSON.stringify(volatileVault.current);
+        await writeVault(
+          localStorage,
+          navigator.locks,
+          vaultExpected.current,
+          raw,
+        );
+        vaultExpected.current = raw;
         volatileVault.current = null;
-      } catch {
-        setError("save_failed");
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "save_failed");
       }
     }
     epoch.current++;
@@ -269,7 +309,7 @@ export function useData() {
   };
   const removeVault = async () => {
     await queue.current;
-    localStorage.removeItem(VAULT_KEY);
+    await deleteVault(localStorage, navigator.locks);
     volatileVault.current = null;
     key.current = null;
     setHasVault(false);

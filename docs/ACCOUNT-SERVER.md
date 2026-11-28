@@ -68,6 +68,8 @@ This is a small single-process prototype, not a completed hospital security prog
 
 Old plaintext localStorage is detected but **not automatically loaded, uploaded, migrated or deleted**. The user can load it into guest memory, make an encrypted backup or vault, then explicitly remove the old plaintext copy. Creating a vault does not silently delete another copy.
 
+Vault writes use the browser's Web Locks API plus ciphertext-version checks. Another tab's newer file is not silently overwritten, including by a stale writer after deletion. Browsers without Web Locks refuse vault writes; encrypted export remains available. On a write conflict, export the current memory copy before reloading. If locking cannot save, an encrypted recovery copy may survive in that page's memory; decrypting a conflicted copy opens it in memory-only mode so it can be exported without replacing the other tab's file. Closing/reloading loses that unsaved recovery copy. These are cooperative app locks, not protection from malicious code with origin access.
+
 ## History, deletion and backups
 
 - Same-day check-in edits retain changed old versions; charts use the current entry only. A revision can be copied back into the current day record, preserving the displaced version.

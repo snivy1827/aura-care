@@ -494,16 +494,20 @@ export default function App() {
             <div className="alert error" role="alert">
               {txt(
                 lang,
-                data.error === "revision_conflict"
-                  ? "伺服器資料版本已改變。已停止覆寫；請先備份本次內容，再重新載入帳號資料。"
-                  : data.dirty
-                    ? "保存失敗，本次記憶體仍有變更。請先備份並檢查連線／登入。"
-                    : "無法確認帳號服務或資料狀態；請查看資料與登入。",
-                data.error === "revision_conflict"
-                  ? "Server data changed. Overwriting stopped. Back up this session before reloading account data."
-                  : data.dirty
-                    ? "Save failed; changes remain in memory. Back up and check connection/sign-in."
-                    : "Could not confirm account/data status; check Data & sign-in.",
+                data.error === "vault_conflict"
+                  ? "本機加密檔已被另一分頁修改，未覆寫該檔。請匯出本次紀錄，再鎖定／重新載入最新版本。"
+                  : data.error === "revision_conflict"
+                    ? "伺服器資料版本已改變。已停止覆寫；請先備份本次內容，再重新載入帳號資料。"
+                    : data.dirty
+                      ? "保存失敗，本次記憶體仍有變更。請先備份並檢查連線／登入。"
+                      : "無法確認帳號服務或資料狀態；請查看資料與登入。",
+                data.error === "vault_conflict"
+                  ? "Another tab changed the vault; it was not overwritten. Export this session, then lock/reload the latest version."
+                  : data.error === "revision_conflict"
+                    ? "Server data changed. Overwriting stopped. Back up this session before reloading account data."
+                    : data.dirty
+                      ? "Save failed; changes remain in memory. Back up and check connection/sign-in."
+                      : "Could not confirm account/data status; check Data & sign-in.",
               )}
             </div>
           )}

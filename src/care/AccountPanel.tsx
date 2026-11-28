@@ -39,13 +39,26 @@ export function AccountPanel({
       setAck(false);
       setMessage(success);
       setConfirm(null);
-    } catch {
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : "";
       setMessage(
-        txt(
-          lang,
-          "操作未完成。請檢查密語／帳密、連線及模式；密語錯誤或備份毀損都無法解鎖。資料未被自動覆寫。",
-          "Operation failed. Check passphrase/credentials, connection and mode. A wrong passphrase or damaged vault cannot unlock; data was not automatically overwritten.",
-        ),
+        reason === "vault_lock_unavailable"
+          ? txt(
+              lang,
+              "此瀏覽器不支援安全的分頁寫入鎖，未更動加密檔。請改用新版瀏覽器，或使用加密備份。",
+              "This browser lacks safe cross-tab write locks. The vault was not changed. Use a newer browser or an encrypted backup.",
+            )
+          : reason === "vault_conflict"
+            ? txt(
+                lang,
+                "另一分頁已更新加密檔，未覆寫；請先備份本次內容，再重新載入。",
+                "Another tab updated the vault. It was not overwritten; back up this session and reload.",
+              )
+            : txt(
+                lang,
+                "操作未完成。請檢查密語／帳密、連線及模式；密語錯誤或備份毀損都無法解鎖。資料未被自動覆寫。",
+                "Operation failed. Check passphrase/credentials, connection and mode. A wrong passphrase or damaged vault cannot unlock; data was not automatically overwritten.",
+              ),
       );
     } finally {
       setBusy(false);
