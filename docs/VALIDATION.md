@@ -62,7 +62,7 @@ No real staff study, hospital connector, clinical validation, hospital SSO/MFA o
 
 The Cloudflare Pages/D1 account demo was deployed and tested at https://aura-care-judges.pages.dev/ on 2026-11-28. `scripts/smoke-cloud.mjs` passed issuance/login, secure cookie flags, 14 seeded check-ins + 56 synthetic measurements, saving, revision 409, encrypted backup/decryption, clear, restore, logout invalidation, persistence after re-login, same-hospital account isolation, cross-hospital write rejection and rejection of captured measurements. Restored account: 15 check-ins, 56 measurements, revision 3. No real person or health dataset was used; credentials stayed in test memory.
 
-In the user's existing Chrome the public app rendered its synthetic-only banner and account creation/sign-in forms. This browser inspection does not claim a complete downloaded-file picker restore or a real-time session endurance study. The live API tests exercise backup/restoration and persistence separately.
+On 2026-11-29 (Asia/Taipei), the user's existing Chrome completed public account creation, generated-key form fill, sign-in, built-in fictional night-shift check-in save, full-page reload with today's saved check-in retained, and confirmed sign-out. The password-saving prompt was dismissed and the browser was left signed out. This browser test does not claim a complete downloaded-file picker restore or a real-time session endurance study. The live API tests exercise backup/restoration and persistence separately.
 
 ## Data lifecycle and account browser verification
 
