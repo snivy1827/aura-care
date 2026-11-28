@@ -74,6 +74,7 @@ The hospital view needed a separate data source so a useful organizational demo 
 - Data controls that judges can actually exercise: revisions, encrypted backups, deletion, restoration and sign-out/re-login.
 - 86 passing automated tests plus live HTTPS API verification of persistence, encrypted backup/restore, account isolation and stale-write rejection.
 - Browser verification of account creation, sign-in, a fictional check-in save, persistence after full reload, and sign-out.
+- Recorded public-app verification of an encrypted JSON download, native file selection, decryption, merge/replace previews, replacement restore and subsequent server-data reload, using synthetic records only.
 - A bilingual, configurable foundation that a hospital team can inspect and extend.
 
 These are software verification results, not clinical accuracy, a staff impact study or a completed institutional security review.
