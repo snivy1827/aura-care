@@ -7,19 +7,16 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleHelp,
-  Download,
   Heart,
   HeartHandshake,
   Leaf,
   LockKeyhole,
   MessageCircle,
   Moon,
-  RotateCcw,
   Search,
   ShieldCheck,
   Sparkles,
   Sun,
-  Trash2,
   Users,
   Wind,
 } from "lucide-react";
@@ -58,6 +55,7 @@ export function HomePage({
   bookings,
   removeBooking,
   hospital,
+  storageDescription,
 }: {
   lang: Lang;
   records: CheckIn[];
@@ -68,6 +66,7 @@ export function HomePage({
   bookings: SavedState["bookings"];
   removeBooking: (id: string) => void;
   hospital: Hospital;
+  storageDescription: string;
 }) {
   const last = records.at(-1),
     today = records.find((r) => r.date === localDate());
@@ -124,7 +123,7 @@ export function HomePage({
             </button>
             <span className="hero-meta">
               <LockKeyhole size={13} />
-              {txt(lang, "不會傳送至伺服器", "No server upload")}
+              {storageDescription}
             </span>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -388,11 +387,13 @@ export function CheckInPage({
   today,
   save,
   privacy,
+  storageDescription,
 }: {
   lang: Lang;
   today: CheckIn | undefined;
   save: (values: number[], note: string, immediate: boolean) => void;
   privacy: () => void;
+  storageDescription: string;
 }) {
   const [answers, setAnswers] = useState<(number | null)[]>(
       today?.values ?? [null, null, null, null, null],
@@ -507,8 +508,8 @@ export function CheckInPage({
           <span>
             {txt(
               lang,
-              "我了解這是展示原型，輸入只保存在此瀏覽器，沒有真正的帳號或權限保護；我只使用虛構資料。",
-              "I understand this is a demo with browser-local storage and no real account or access controls. I am using fictional information only.",
+              "我了解這是研究展示原型，已確認上方保存模式；本次只使用虛構自評內容。",
+              "I understand this research demo, have checked the storage mode above, and am using fictional check-in content.",
             )}
           </span>
         </label>
@@ -560,8 +561,8 @@ export function CheckInPage({
           <p>
             {txt(
               lang,
-              "此原型不會上傳回答。同一瀏覽器的其他使用者仍可能看到本機資料，請勿輸入真實健康資訊。",
-              "This prototype does not upload your answers. Other people using this browser may still access local data. Do not enter real health information.",
+              `保存方式：${storageDescription} 請勿在未經院方核准的展示環境輸入私人健康資訊。`,
+              `Storage: ${storageDescription} Do not enter private health details into a demo without institutional approval.`,
             )}
           </p>
           <button className="text-button" type="button" onClick={privacy}>
@@ -1047,128 +1048,6 @@ export function InsightsPage({
   );
 }
 
-export function PrivacyPage({
-  lang,
-  state,
-  reload,
-  remove,
-  message,
-}: {
-  lang: Lang;
-  state: SavedState;
-  reload: () => void;
-  remove: () => void;
-  message: (s: string) => void;
-}) {
-  const cards = [
-    {
-      icon: LockKeyhole,
-      title: txt(lang, "保存在你的瀏覽器", "Stored in your browser"),
-      body: txt(
-        lang,
-        "自評、備註、量測摘要與模擬預約使用 localStorage。影片與原始心搏間期不保存；沒有伺服器同步，換裝置或清除瀏覽器資料後不會保留。",
-        "Check-ins, notes, measurement summaries and simulated bookings use localStorage. Video and raw intervals are not saved. There is no server sync; changing devices or clearing browser data removes access.",
-      ),
-    },
-    {
-      icon: ShieldCheck,
-      title: txt(lang, "不傳送給模型服務", "No model-service upload"),
-      body: txt(
-        lang,
-        "分類模型在裝置執行。此應用不會把回答或搜尋文字送給第三方 AI API。公開主機仍可能保存一般連線紀錄。",
-        "The model runs on-device. This app does not send answers or search text to third-party AI APIs. The public host may still keep ordinary connection logs.",
-      ),
-    },
-    {
-      icon: Users,
-      title: txt(lang, "展示角色不等於權限保護", "Demo roles are not security"),
-      body: txt(
-        lang,
-        "同一瀏覽器可切換所有示範角色，亦可讀取本機資料。這不是加密健康資料庫，請只用虛構內容。",
-        "Anyone using this browser can switch demo roles or inspect local data. This is not an encrypted health database. Use fictional content only.",
-      ),
-    },
-    {
-      icon: Building2,
-      title: txt(
-        lang,
-        "院方統計與個人輸入分開",
-        "Hospital fixtures are separate",
-      ),
-      body: txt(
-        lang,
-        "院方洞察使用獨立固定的合成統計。少於五人的群組隱藏統計，但不宣稱正式匿名保證。",
-        "Hospital insights use fixed synthetic aggregates, not your check-ins. Small groups are suppressed, without claiming production anonymity guarantees.",
-      ),
-    },
-  ];
-  const download = () => {
-    const blob = new Blob(
-        [
-          JSON.stringify(
-            {
-              ...state,
-              exportedAt: new Date().toISOString(),
-              notice:
-                "Fictional hospitals. Synthetic fixtures, locally measured and user-imported records are labelled separately. Not diagnosis. This export may contain personal measurements; review before sharing.",
-            },
-            null,
-            2,
-          ),
-        ],
-        { type: "application/json" },
-      ),
-      url = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = `aura-care-demo-${localDate()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    message(
-      txt(lang, "已匯出此瀏覽器的展示資料。", "Browser demo data exported."),
-    );
-  };
-  return (
-    <>
-      <div className="privacy-grid">
-        {cards.map((c) => (
-          <section className="panel privacy-card" key={c.title}>
-            <span className="icon-tile lavender">
-              <c.icon size={23} />
-            </span>
-            <h2>{c.title}</h2>
-            <p>{c.body}</p>
-          </section>
-        ))}
-      </div>
-      <section className="panel data-controls">
-        <h2>{txt(lang, "資料控制", "Data controls")}</h2>
-        <p>
-          {txt(
-            lang,
-            `此瀏覽器有 ${state.checkins.length} 筆自評、${state.measurements.length} 筆量測紀錄、${state.bookings.length} 筆模擬預約，包含所有示範醫院與角色。匯出可能包含個人實測資料，分享前請檢查。`,
-            `This browser contains ${state.checkins.length} check-ins, ${state.measurements.length} measurements and ${state.bookings.length} simulated bookings across all demo hospitals/personas. Review personal measurements before sharing an export.`,
-          )}
-        </p>
-        <div className="data-buttons">
-          <button className="button secondary" onClick={download}>
-            <Download size={16} />
-            {txt(lang, "匯出資料", "Export data")}
-          </button>
-          <button className="button secondary" onClick={reload}>
-            <RotateCcw size={16} />
-            {txt(lang, "重載示範資料", "Reload examples")}
-          </button>
-          <button className="button danger" onClick={remove}>
-            <Trash2 size={16} />
-            {txt(lang, "清除所有紀錄", "Delete all records")}
-          </button>
-        </div>
-      </section>
-    </>
-  );
-}
-
 export function AboutPage({ lang, tour }: { lang: Lang; tour: () => void }) {
   return (
     <>
@@ -1273,8 +1152,8 @@ export function AboutPage({ lang, tour }: { lang: Lang; tour: () => void }) {
           <p>
             {txt(
               lang,
-              "現版可載入並驗證 JSON 資源設定；正式後端 API、登入與權限需由各院另外完成。OpenAI Codex 協助程式、文件與測試。",
-              "This version loads and validates JSON resource configuration. Real backend APIs, identity and authorization require hospital-specific implementation. OpenAI Codex assisted coding, documentation and tests.",
+              "現版可驗證 JSON 資源設定，並附可自行部署的帳號、加密保存與權限後端；院內 SSO 與正式系統仍待串接。OpenAI Codex 協助程式、文件與測試。",
+              "This version validates JSON directories and includes a self-hosted account/encrypted-storage backend. Hospital SSO and operational systems remain unconnected. OpenAI Codex assisted coding, documentation and tests.",
             )}
           </p>
           <a
@@ -1306,8 +1185,8 @@ export function AboutPage({ lang, tour }: { lang: Lang; tour: () => void }) {
             <li>
               {txt(
                 lang,
-                "導入登入、後端權限、加密、稽核與同意管理。",
-                "Add real authentication, backend authorization, encryption, audit and consent.",
+                "審查既有帳號後端，接院內 SSO、管理金鑰、完善稽核與同意管理。",
+                "Review the account backend, integrate hospital SSO, manage keys and strengthen audit/consent governance.",
               )}
             </li>
             <li>

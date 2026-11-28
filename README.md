@@ -16,13 +16,17 @@ No account, API key or ChatGPT access required. Switch English / Traditional Chi
 
 Start with **Measurements**: run a 30-second practice, or **Try synthetic intervals** to compute interval metrics without hardware. The full attention task takes 3 minutes; optional local camera pulse takes 60 seconds. Open **Relationships & records → Separate synthetic example** to explore six relationships without pretending the examples are personal measurements. A real personal coefficient requires at least 7 paired days.
 
-1. Select Qingchuan Medical Center and Shift nurse. Open **Daily check-in → Night-shift example**, confirm browser-local storage, then save.
+1. Select Qingchuan Medical Center and Shift nurse. Open **Daily check-in → Night-shift example**, confirm the shown storage mode, then save. Guest mode retains data only until refresh/close.
 2. Open **Find support**. Search `I cannot sleep after night shifts`. Inspect the topic, text clues, hospital source and access conditions.
 3. Save a **simulated booking**. Return home, then switch hospitals to see different resources and separate records.
 4. In **Hospital insights**, choose **Administration + Night shift** to demonstrate small-group suppression.
-5. Export, clear or reload examples in **Data & privacy**.
+5. In **Data & privacy**, manage revisions, single/date-range deletion with one-page undo, encrypted scoped backups and previewed merge/replace restore. Enable an encrypted local vault to retain data across reloads. Legacy plaintext data is detected without automatic loading/deletion.
 
-**Institutions, services, slots and initial history are fictional. Actual measurements and user imports have separate provenance labels. Video/raw intervals are not stored or uploaded; summaries are browser-local. This is an unvalidated research prototype, with no real appointment, referral or emergency monitoring. Avoid personal health details on shared demo devices.**
+**Institutions, services, slots and initial history are fictional. Actual measurements and user imports have separate provenance labels. Video/raw intervals are not stored or uploaded. Guest mode is memory-only; explicit local persistence is encrypted. A separately self-hosted account server can store encrypted summaries after sign-in. This is an unvalidated research prototype, with no real appointment, referral or emergency monitoring.**
+
+## Real account version
+
+The repo also includes a working Node 24/SQLite account backend with server-side account/hospital scoping, password hashing, protected cookie sessions, CSRF checks, encrypted record payloads and revision conflicts. It is **not running on the public Pages host**, and hospital SSO is not configured. There is no default account. Run `npm run build`, `npm run account:init`, `npm run account:add -- staff-demo qingchuan nurse`, then `npm start`; the provisioning command prompts for a hidden password. [Complete account/deployment/security guide](docs/ACCOUNT-SERVER.md).
 
 ## The problem and the product
 
@@ -49,7 +53,7 @@ The current demonstration uses synthetic JSON and does not connect to a real int
 - Six contextual relationships, scatterplot + data table, ≥7 paired-day Pearson rule, same-device/shift personal baselines and explicit separation of synthetic examples.
 - Responsive English / Traditional Chinese interface and guided judge walkthrough.
 - Five custom reflection items: mood, sleep, energy, room to recover and feeling supported.
-- Local persistence, same-day updates, fourteen days of synthetic history per persona, chart data table.
+- Memory-only guest mode, opt-in encrypted local vault, retained check-in revisions, fourteen days of synthetic history per persona, chart data table.
 - Two fictional hospitals, two demo personas and ten source-labelled support services.
 - A real **multinomial Naive Bayes** model trained on **120 synthetic bilingual examples**.
 - Explainable text clues, uncertainty abstention and manual topic browsing.
@@ -57,7 +61,7 @@ The current demonstration uses synthetic JSON and does not connect to a real int
 - Simulated booking creation, duplicate prevention and removal.
 - Independent hospital aggregate fixtures; UI suppresses count, average and dimensions for groups below five.
 - One-minute breathing exercise; keyboard-friendly controls, focus-managed dialogs and reduced motion.
-- JSON export, clear/reset controls, tests and GitHub Pages deployment workflow.
+- Scoped encrypted/plaintext backups, previewed merge/replace restore, single/type/date deletion with undo, tests and GitHub Pages deployment workflow.
 
 ## AI, accurately described
 
@@ -69,7 +73,7 @@ The checked-in synthetic development benchmark has **26 correct routes, 4 absten
 
 ## Run
 
-Node.js **24 recommended**, 22.12+ supported, with npm:
+Node.js **24**, with npm:
 
 ```sh
 git clone https://github.com/snivy1827/aura-care.git
@@ -86,7 +90,7 @@ npm run build   # Produces dist/
 npm run preview # Preview the production build
 ```
 
-No environment file or secrets required. Google Fonts has system fallbacks. No offline installation is implemented; an initial load requires hosted assets.
+The static guest/vault demo needs no environment secrets. External font requests were removed; system fonts are used. The optional account server requires a private server-side data key and setup described above. No offline installation is implemented; an initial load requires hosted assets.
 
 ## Independent deployment
 
@@ -111,15 +115,16 @@ Hospital onboarding is in `src/care/IntegrationPage.tsx`; `src/care/directory.ts
 | `tests/core.test.mjs` | Development benchmark and core behavior tests                 |
 
 ```text
-Check-in → browser localStorage, scoped by hospital/persona
+Check-in / measurement → memory-only guest OR encrypted local vault
+Signed-in account → same-origin authenticated API → owner-bound encrypted records
 Query → explicit safety rules → local ML topic → selected hospital resources
-Simulated booking → browser localStorage
+Simulated booking → selected storage mode; no real appointment
 Hospital view → separate fixed synthetic aggregates → minimum-group display rule
 ```
 
 ## Boundaries
 
-Custom reflection items are **not WHO-5 or a validated screening scale**; their average has no clinical cutoff. Role switches are **not authentication or authorization**. Anyone with this browser can inspect local data; this app does not encrypt it. Hospital fixtures do not derive from entered records. Minimum-group suppression is not a production anonymity guarantee and does not defend differencing attacks.
+Custom reflection items are **not WHO-5 or a validated screening scale**; their average has no clinical cutoff. Guest role switches are not authorization. Vault encryption protects stored ciphertext, while unlocked data remains exposed to device/XSS compromise. The self-hosted server binds account ownership, but lacks hospital SSO/MFA and independent security validation. Hospital fixtures do not derive from entered records. Minimum-group suppression is not a production anonymity guarantee and does not defend differencing attacks.
 
 Safety keywords can miss or misread language. No person monitors the app. No staff usability study, clinical validation, live hospital-system integration or real booking workflow has been completed. Do not use the prototype for clinical, employment or performance decisions. See the [hospital integration guide](docs/INTEGRATION.md).
 

@@ -34,7 +34,9 @@ Two fictional hospitals demonstrate different services. A separate hospital view
 
 The portal uses React, TypeScript and Vite, a validated JSON directory provider and hospital-scoped records. A small multinomial Naive Bayes classifier trained on 120 synthetic Chinese/English examples learns token likelihoods for five resource topics. It retrieves from the chosen hospital's configured directory and shows text clues and sources.
 
-The model runs entirely in the browser, without API keys or external inference. It does not generate medical advice. Uncertain inputs keep all options open; explicit safety-language rules run before ML. Those rules are limited and are not a crisis detection service. Records use localStorage; GitHub Pages hosts the standard static application independently of ChatGPT.
+The model runs entirely in the browser, without API keys or external inference. It does not generate medical advice. Uncertain inputs keep all options open; explicit safety-language rules run before ML. Those rules are limited and are not a crisis detection service. The public Pages app defaults to guest memory, with opt-in passphrase-encrypted local storage. The repo also includes a working self-hosted Node/SQLite password backend with account/hospital ownership, protected sessions, CSRF checks, encrypted record payloads and revision checking. It is not deployed on Pages; hospital SSO is not configured.
+
+Users can keep check-in revisions, preview single/date-range deletion, undo once within the page, export scoped encrypted backups and preview merge/replace restoration. Signing in never silently uploads guest records. Existing plaintext records are detected without automatic deletion.
 
 ## Challenges
 
@@ -52,7 +54,7 @@ I learned to distinguish a measured signal, simulated data, self-report and clin
 
 ## What's next
 
-Benchmark camera pulse against synchronized ground truth across devices/skin tones, check timing and interval calculations against external references, and interview staff/occupational health teams. Candidate nurse wearable and UBFC-rPPG datasets are documented; they have not been used to train or validate this release. A real pilot also needs reviewed services, genuine authentication/authorization, consent, encryption, auditing and professional governance.
+Benchmark camera pulse against synchronized ground truth across devices/skin tones, check timing/interval calculations against external references, and interview staff/occupational health teams. Candidate research datasets have not been used to train or validate this release. A real pilot also needs independent review of the new account backend, hospital SSO/MFA, managed keys, retention/consent, stronger audit and professional governance. Encryption and basic accounts do not establish clinical or security certification.
 
 ## AI disclosure
 

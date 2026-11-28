@@ -10,7 +10,7 @@ Implemented research prototype, 2026-11-28. Not a validated medical device, ment
 | Camera pulse    | Explicitly enabled local camera, manually aligned forehead ROI, 60 seconds | Experimental pulse estimate, observed FPS, spectral concentration, periodicity and failure reason | Coverage/light/motion/periodicity checks pass; otherwise no BPM   |
 | Interval import | Device-exported ECG RR or PPG pulse intervals in milliseconds              | Mean rate, RMSSD, sample SDNN, accepted/rejected count                                            | ≥5 minutes, ≥60 valid intervals, ≥50 adjacent pairs, ≤5% rejected |
 
-Raw video is never recorded or uploaded. Raw interval arrays are processed in memory and are not persisted. LocalStorage keeps summaries and response times. Records are scoped to the selected hospital/persona, included in export and removed by clear/reset. These demo roles provide no real access control. Browser-local health summaries are not encrypted.
+Raw video is never recorded or uploaded. Raw interval arrays are processed in memory and are not persisted. Summaries/response times use the selected storage mode: guest memory, an encrypted local vault, or the separately self-hosted account backend after sign-in. Export/deletion are scoped; guest persona switches are a demonstration, while backend account ownership is enforced server-side. See [storage, accounts and encryption boundaries](ACCOUNT-SERVER.md).
 
 ### Attention protocol
 

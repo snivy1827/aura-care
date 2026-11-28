@@ -58,8 +58,8 @@ export function IntegrationPage({
           <p>
             {txt(
               lang,
-              "正式院內資料庫、SSO、後端權限與真實預約尚未串接。公開展示的醫院與服務仍全部是模擬資料。",
-              "Real hospital databases, SSO, backend access controls and booking systems are not connected. Every hospital and service in the public demo is still synthetic.",
+              "repo 已附可自行部署的帳號後端與個人資料隔離；公開展示未執行此後端。正式院內資料庫、SSO 與真實預約尚未串接，醫院與服務仍是模擬資料。",
+              "The repo includes a self-hosted account backend with ownership isolation; it is not running on the public demo. Hospital databases, SSO and real bookings remain unconnected. Hospitals and services are synthetic.",
             )}
           </p>
         </div>

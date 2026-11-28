@@ -31,6 +31,7 @@ export interface CheckIn {
   note: string;
   immediateSupport: boolean;
   simulated?: boolean;
+  recordedAt?: string;
 }
 export interface Booking {
   id: string;
@@ -44,6 +45,7 @@ export interface SavedState {
   checkins: CheckIn[];
   bookings: Booking[];
   measurements: Measurement[];
+  checkinHistory: CheckIn[];
   seeded: boolean;
 }
 export const tr = (value: Localized, lang: Lang) => value[lang];

@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "start": "node server/start.mjs",
+    "account:init": "node server/manage.mjs init",
+    "account:add": "node server/manage.mjs add-user",
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
@@ -27,6 +30,6 @@
     "vite": "^8.3.4"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.0.0"
   }
 }

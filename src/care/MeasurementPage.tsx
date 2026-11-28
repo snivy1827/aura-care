@@ -313,8 +313,8 @@ export function MeasurementPage({
         <p className="small-note">
           {txt(
             lang,
-            "原始間期只在記憶體計算；本機保存摘要，不保存間期陣列。300–2000 ms 範圍檢查與院方 artifactIndices 註記只是基本品質規則，不是心律不整偵測。不可由鏡頭平均心率反推 HRV。",
-            "Raw intervals are processed in memory; only summaries are saved. The 300–2000 ms range and supplied artifactIndices are basic checks, not arrhythmia detection. Webcam average pulse cannot generate HRV.",
+            "原始間期只在記憶體計算；依所選模式保存摘要，不保存間期陣列。300–2000 ms 範圍檢查與院方 artifactIndices 註記只是基本品質規則，不是心律不整偵測。不可由鏡頭平均心率反推 HRV。",
+            "Raw intervals are processed in memory; only summaries are saved in your selected storage mode. The 300–2000 ms range and supplied artifactIndices are basic checks, not arrhythmia detection. Webcam average pulse cannot generate HRV.",
           )}
         </p>
         <div className="data-buttons">

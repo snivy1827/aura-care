@@ -44,7 +44,7 @@ English interface, readable desktop size. Use synthetic context/intervals, with 
 
 **Show:** Data & privacy → Hospital insights → For hospitals.
 
-> Local summaries can be exported or cleared. The hospital view uses independent synthetic aggregates, never personal measurements. Small-group suppression is a demo rule, not production anonymity.
+> Guest mode starts in page memory. I can choose encrypted local retention, inspect old check-in versions, preview scoped deletion and restore a backup. The optional account server is included for self-hosting and is not running on this public Pages site. Guest records are never silently uploaded on sign-in. The hospital view uses independent synthetic aggregates, never personal measurements; small-group suppression is not production anonymity.
 >
 > A hospital can deploy its own copy, replace the validated resource directory and map device exports. Live databases, rosters, sleep feeds, SSO and real booking systems are not connected. Those require a hospital-controlled backend and proper governance.
 

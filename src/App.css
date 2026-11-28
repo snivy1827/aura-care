@@ -2958,3 +2958,194 @@ textarea::placeholder {
   font: 13px/1.6 monospace;
   resize: vertical;
 }
+.storage-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 13px 18px;
+  border: 1px solid #ddd7e8;
+  border-radius: 12px;
+  background: #f8f6fc;
+  color: #62516f;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.storage-status > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account-panel,
+.data-overview,
+.record-manager,
+.privacy-boundaries {
+  margin-bottom: 22px;
+}
+.account-panel h2,
+.record-manager h2,
+.backup-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.account-panel p,
+.data-overview p,
+.record-manager p,
+.backup-panel p,
+.privacy-boundaries p {
+  line-height: 1.8;
+}
+.account-panel .card-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.account-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+  align-items: end;
+}
+.account-form > label:not(.checkbox-row),
+.standalone-label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #55495f;
+  min-width: 0;
+}
+.account-form input:not([type="checkbox"]),
+.standalone-label input,
+.standalone-label select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d8d4e2;
+  border-radius: 10px;
+  min-height: 46px;
+  background: white;
+  font: inherit;
+  color: #393044;
+}
+.account-form > .checkbox-row,
+.account-form > h3,
+.account-form > p {
+  grid-column: 1 / -1;
+}
+.account-form > .button {
+  justify-self: start;
+}
+.standalone-label {
+  margin: 18px 0;
+}
+.account-panel hr {
+  border: 0;
+  border-top: 1px solid #e4deec;
+  margin: 26px 0;
+}
+.account-panel .data-buttons {
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 18px 0;
+}
+.account-panel details,
+.backup-panel details {
+  margin-top: 20px;
+}
+.legacy-notice {
+  padding: 18px;
+  border: 1px solid #ead6a6;
+  border-radius: 12px;
+  background: #fff9eb;
+  margin-top: 22px;
+}
+.account-unavailable {
+  background: #f6f4fa;
+  padding: 20px;
+  border-radius: 12px;
+}
+.account-unavailable h3 {
+  margin-top: 0;
+}
+.data-counts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.data-counts span {
+  padding: 9px 14px;
+  background: #f4f0f9;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #665078;
+}
+.record-manager .data-buttons {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.record-manager .measurement-table td {
+  vertical-align: top;
+}
+.record-manager .measurement-table td:last-child {
+  min-width: 90px;
+}
+.record-manager .measurement-table td .text-button {
+  display: block;
+  margin: 5px 0;
+}
+.record-manager .measurement-table td p {
+  overflow-wrap: anywhere;
+  max-width: 420px;
+}
+.record-pagination {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.record-pagination span {
+  font-size: 14px;
+  color: #62566d;
+}
+.operation-message {
+  padding: 15px 20px;
+  background: #f0f6f3;
+  color: #3d6253;
+  border: 1px solid #cbded3;
+  border-radius: 12px;
+  line-height: 1.8;
+}
+.restore-preview {
+  margin: 22px 0;
+  padding: 20px;
+  background: #f6f3fb;
+  border-radius: 12px;
+  border: 1px solid #dcd2ed;
+}
+.restore-preview .data-buttons {
+  flex-wrap: wrap;
+}
+.danger-text {
+  color: #a23d3d;
+}
+@media (max-width: 680px) {
+  .account-form {
+    grid-template-columns: 1fr;
+  }
+  .account-form > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .storage-status {
+    align-items: flex-start;
+  }
+  .data-overview strong {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,4 +1,9 @@
 # Logs
+.aura-data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.aura-backup.json
 logs
 *.log
 npm-debug.log*

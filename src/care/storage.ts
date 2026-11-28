@@ -7,6 +7,7 @@ export const emptyState = (): SavedState => ({
   checkins: [],
   bookings: [],
   measurements: [],
+  checkinHistory: [],
   seeded: false,
 });
 export function localDate(d = new Date()): string {
@@ -17,6 +18,10 @@ export function validState(value: unknown): value is SavedState {
   const s = value as SavedState;
   return (
     s.version === 1 &&
+    (s.checkinHistory === undefined ||
+      (Array.isArray(s.checkinHistory) &&
+        s.checkinHistory.length <= 10000 &&
+        s.checkinHistory.every(validCheckIn))) &&
     (s.measurements === undefined ||
       (Array.isArray(s.measurements) &&
         s.measurements.length <= 10000 &&
@@ -24,36 +29,53 @@ export function validState(value: unknown): value is SavedState {
     typeof s.seeded === "boolean" &&
     Array.isArray(s.checkins) &&
     s.checkins.length <= 10000 &&
-    s.checkins.every(
-      (c) =>
-        c &&
-        typeof c.id === "string" &&
-        validHospitalId(c.hospital) &&
-        ["nurse", "admin"].includes(c.persona) &&
-        /^\d{4}-\d{2}-\d{2}$/.test(c.date) &&
-        Array.isArray(c.values) &&
-        c.values.length === 5 &&
-        c.values.every((v) => Number.isInteger(v) && v >= 1 && v <= 5) &&
-        typeof c.note === "string" &&
-        typeof c.immediateSupport === "boolean",
-    ) &&
+    s.checkins.every(validCheckIn) &&
     Array.isArray(s.bookings) &&
+    s.bookings.length <= 10000 &&
     s.bookings.every(
       (b) =>
         b &&
         typeof b.id === "string" &&
         typeof b.resource === "string" &&
-        typeof b.hospital === "string" &&
-        typeof b.persona === "string" &&
-        typeof b.created === "string",
+        validHospitalId(b.hospital) &&
+        ["nurse", "admin"].includes(b.persona) &&
+        typeof b.created === "string" &&
+        Number.isFinite(Date.parse(b.created)),
     )
+  );
+}
+function validCheckIn(c: CheckIn) {
+  return (
+    !!c &&
+    typeof c.id === "string" &&
+    c.id.length <= 200 &&
+    validHospitalId(c.hospital) &&
+    ["nurse", "admin"].includes(c.persona) &&
+    typeof c.date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(c.date) &&
+    Number.isFinite(Date.parse(`${c.date}T00:00:00Z`)) &&
+    new Date(`${c.date}T00:00:00Z`).toISOString().slice(0, 10) === c.date &&
+    Array.isArray(c.values) &&
+    c.values.length === 5 &&
+    c.values.every((v) => Number.isInteger(v) && v >= 1 && v <= 5) &&
+    typeof c.note === "string" &&
+    c.note.length <= 2000 &&
+    (c.simulated === undefined || typeof c.simulated === "boolean") &&
+    (c.recordedAt === undefined ||
+      (typeof c.recordedAt === "string" &&
+        Number.isFinite(Date.parse(c.recordedAt)))) &&
+    typeof c.immediateSupport === "boolean"
   );
 }
 export function loadState(): SavedState {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
     return validState(s)
-      ? { ...s, measurements: s.measurements ?? [] }
+      ? {
+          ...s,
+          measurements: s.measurements ?? [],
+          checkinHistory: s.checkinHistory ?? [],
+        }
       : emptyState();
   } catch {
     return emptyState();
@@ -82,8 +104,20 @@ export function currentRecords(
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 export function upsertCheckIn(s: SavedState, c: CheckIn): SavedState {
+  const old = s.checkins.find(
+    (x) =>
+      x.hospital === c.hospital && x.persona === c.persona && x.date === c.date,
+  );
+  const changed =
+    old &&
+    old.id !== c.id &&
+    JSON.stringify([old.values, old.note, old.immediateSupport]) !==
+      JSON.stringify([c.values, c.note, c.immediateSupport]);
   return {
     ...s,
+    checkinHistory: changed
+      ? [...(s.checkinHistory ?? []).filter((x) => x.id !== old.id), old]
+      : (s.checkinHistory ?? []),
     checkins: [
       ...s.checkins.filter(
         (old) =>
@@ -123,7 +157,14 @@ export function seedState(today = new Date()): SavedState {
         });
       }
     }
-  return { version: 1, checkins, bookings: [], measurements: [], seeded: true };
+  return {
+    version: 1,
+    checkins,
+    bookings: [],
+    measurements: [],
+    checkinHistory: [],
+    seeded: true,
+  };
 }
 export const MIN_COHORT = 5;
 export function cohortSummary(

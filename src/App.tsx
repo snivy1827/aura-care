@@ -26,24 +26,17 @@ import { jsonDirectoryProvider } from "./care/directory";
 import { IntegrationPage } from "./care/IntegrationPage";
 import { MeasurementPage } from "./care/MeasurementPage";
 import { RelationshipsPage } from "./care/RelationshipsPage";
+import { DataPage } from "./care/DataPage";
+import { useData } from "./care/useData";
+import { modeLabel } from "./care/dataLabels";
 import { hasSafetyLanguage } from "./care/model";
-import {
-  currentRecords,
-  emptyState,
-  loadState,
-  localDate,
-  saveState,
-  seedState,
-  STORAGE_KEY,
-  upsertCheckIn,
-} from "./care/storage";
+import { currentRecords, localDate, upsertCheckIn } from "./care/storage";
 import {
   tr,
   txt,
   type Lang,
   type Hospital,
   type Resource,
-  type SavedState,
   type Topic,
 } from "./care/types";
 import {
@@ -51,7 +44,6 @@ import {
   CheckInPage,
   HomePage,
   InsightsPage,
-  PrivacyPage,
   ResourcesPage,
   type Page,
 } from "./care/pages";
@@ -77,7 +69,7 @@ const NAV = [
   { id: "privacy", icon: ShieldCheck, zh: "資料與隱私", en: "Data & privacy" },
   { id: "integration", icon: Building2, zh: "醫院導入", en: "For hospitals" },
 ] as const;
-type ModalKind = "safety" | "breathing" | "reset" | "delete" | "tour" | null;
+type ModalKind = "safety" | "breathing" | "tour" | null;
 export default function App() {
   const [displayDate, setDisplayDate] = useState(() => new Date());
   useEffect(() => {
@@ -98,9 +90,9 @@ export default function App() {
     } catch {}
     return navigator.language.startsWith("zh") ? "zh" : "en";
   });
-  const [page, setPage] = useState<Page>("home"),
-    [hospitalId, setHospitalId] = useState("qingchuan"),
-    [personaId, setPersonaId] = useState("nurse");
+  const [requestedPage, setPage] = useState<Page>("home"),
+    [guestHospitalId, setHospitalId] = useState("qingchuan"),
+    [guestPersonaId, setPersonaId] = useState("nurse");
   const [hospitals, setHospitals] = useState<Hospital[]>(HOSPITALS);
   const [directorySource, setDirectorySource] = useState<
     "loading" | "json" | "fallback"
@@ -125,15 +117,14 @@ export default function App() {
       });
     return () => controller.abort();
   }, []);
-  const [state, setState] = useState<SavedState>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) ? loadState() : seedState();
-    } catch {
-      return seedState();
-    }
-  });
-  const [storageError, setStorageError] = useState(false),
-    [menuOpen, setMenuOpen] = useState(false),
+  const data = useData();
+  const page = data.mode === "locked" ? "privacy" : requestedPage;
+  const hospitalId = data.user?.hospital ?? guestHospitalId,
+    personaId = data.user?.persona ?? guestPersonaId;
+  const state = data.state,
+    persist = data.save,
+    canUse = !data.loading && data.mode !== "locked";
+  const [menuOpen, setMenuOpen] = useState(false),
     [modal, setModal] = useState<ModalKind>(null),
     [tourStep, setTourStep] = useState(0),
     [toast, setToast] = useState(""),
@@ -156,16 +147,23 @@ export default function App() {
     if (p !== "resources") setResourceTopic("all");
     window.scrollTo({ top: 0, behavior: "instant" });
   };
-  const persist = (s: SavedState) => {
-    setState(s);
-    const saved = saveState(s);
-    setStorageError(!saved);
-    return saved;
-  };
+  const savedMessage = txt(
+    lang,
+    data.mode === "memory"
+      ? "已記錄於本次頁面；重新整理或關閉會遺失。"
+      : data.mode === "vault"
+        ? "已加密保存到此裝置。"
+        : "已保存到你的帳號後端。",
+    data.mode === "memory"
+      ? "Recorded in this page only; refresh/close will lose it."
+      : data.mode === "vault"
+        ? "Encrypted and saved on this device."
+        : "Saved to your account server.",
+  );
   const unsavedMessage = txt(
     lang,
-    "更動只保留在本次畫面，未寫入瀏覽器；重新整理可能遺失變更或恢復舊紀錄。",
-    "Changes exist only in this session. Refreshing may lose changes or restore older records.",
+    "更動仍在本次記憶體，保存尚未成功。請先備份，重新整理可能遺失。",
+    "Changes remain in page memory but were not saved successfully. Back up before refreshing.",
   );
   useEffect(() => {
     if (!toast) return;
@@ -287,8 +285,8 @@ export default function App() {
     privacy: [
       "你的資料，你來決定。",
       "Your data. Your decision.",
-      "這是本機展示原型，請只輸入虛構資料。",
-      "This is a local demo prototype. Please use fictional information only.",
+      "確認保存模式與影響範圍；展示環境請使用虛構資料。",
+      "Check storage mode and scope; use fictional data in the demonstration.",
     ],
     about: [
       "讓支持，更靠近照顧者。",
@@ -313,8 +311,8 @@ export default function App() {
           <span className="demo-pill">DEMO</span>
           {txt(
             lang,
-            "虛構醫院 · 模擬與實測分開 · 個人紀錄留在此瀏覽器 · 無真實預約",
-            "Fictional hospitals · Synthetic & measured data separated · Browser-local records · No real bookings",
+            "虛構醫院 · 模擬與實測分開 · 可選擇保存方式 · 無真實預約",
+            "Fictional hospitals · Synthetic & measured data separated · Choose your storage mode · No real bookings",
           )}
         </span>
         <button onClick={() => navigate("about")}>
@@ -413,6 +411,7 @@ export default function App() {
             <div className="select-wrap">
               <select
                 id="hospital-select"
+                disabled={data.mode === "account" || data.saving}
                 value={hospitalId}
                 onChange={(e) => {
                   setHospitalId(e.target.value);
@@ -452,6 +451,7 @@ export default function App() {
               </label>
               <select
                 id="persona-select"
+                disabled={data.mode === "account" || data.saving}
                 value={personaId}
                 onChange={(e) => setPersonaId(e.target.value)}
               >
@@ -465,12 +465,45 @@ export default function App() {
           </div>
         </header>
         <main id="main" tabIndex={-1}>
-          {storageError && (
+          <div className="storage-status" role="status">
+            <span>
+              <LockKeyhole size={16} />
+              {data.loading
+                ? txt(lang, "正在確認保存模式…", "Checking storage mode…")
+                : modeLabel(lang, data.mode)}
+              {data.saving
+                ? txt(lang, " · 保存中…", " · Saving…")
+                : data.dirty
+                  ? txt(lang, " · 有未保存變更", " · Unsaved changes")
+                  : ""}
+            </span>
+            <button className="text-button" onClick={() => navigate("privacy")}>
+              {txt(lang, "管理資料與登入", "Manage data & sign-in")}
+            </button>
+          </div>
+          {data.mode === "locked" && page !== "privacy" && (
+            <div className="alert info">
+              {txt(
+                lang,
+                "本機資料已鎖定。請到資料與隱私解鎖，或選擇訪客模式。",
+                "Local records are locked. Open Data & privacy to unlock or use guest mode.",
+              )}
+            </div>
+          )}
+          {data.error && (
             <div className="alert error" role="alert">
               {txt(
                 lang,
-                "瀏覽器無法保存資料。請先匯出，重新整理可能遺失。",
-                "Browser storage is unavailable. Export your data before refreshing.",
+                data.error === "revision_conflict"
+                  ? "伺服器資料版本已改變。已停止覆寫；請先備份本次內容，再重新載入帳號資料。"
+                  : data.dirty
+                    ? "保存失敗，本次記憶體仍有變更。請先備份並檢查連線／登入。"
+                    : "無法確認帳號服務或資料狀態；請查看資料與登入。",
+                data.error === "revision_conflict"
+                  ? "Server data changed. Overwriting stopped. Back up this session before reloading account data."
+                  : data.dirty
+                    ? "Save failed; changes remain in memory. Back up and check connection/sign-in."
+                    : "Could not confirm account/data status; check Data & sign-in.",
               )}
             </div>
           )}
@@ -483,7 +516,7 @@ export default function App() {
               )}
             </div>
           )}
-          {page === "home" && (
+          {page === "home" && canUse && (
             <div className="platform-banner">
               <Building2 size={19} />
               <div>
@@ -531,7 +564,7 @@ export default function App() {
               </div>
             )}
           </div>
-          {page === "home" && (
+          {page === "home" && canUse && (
             <>
               <section className="measurement-home panel">
                 <span className="icon-tile mint">
@@ -573,6 +606,7 @@ export default function App() {
                 }}
                 lang={lang}
                 hospital={hospital}
+                storageDescription={modeLabel(lang, data.mode)}
                 records={records}
                 navigate={navigate}
                 breathing={() => setModal("breathing")}
@@ -581,11 +615,11 @@ export default function App() {
                   navigate("resources");
                 }}
                 bookings={bookings}
-                removeBooking={(id) => {
-                  const saved = persist({
-                    ...state,
-                    bookings: state.bookings.filter((b) => b.id !== id),
-                  });
+                removeBooking={async (id) => {
+                  const saved = await persist((s) => ({
+                    ...s,
+                    bookings: s.bookings.filter((b) => b.id !== id),
+                  }));
                   setToast(
                     saved
                       ? txt(
@@ -599,33 +633,25 @@ export default function App() {
               />
             </>
           )}
-          {page === "measurements" && (
+          {page === "measurements" && canUse && (
             <MeasurementPage
-              key={`${hospitalId}-${personaId}`}
+              key={`${data.generation}-${hospitalId}-${personaId}`}
               lang={lang}
               hospital={hospitalId}
               persona={personaId}
               relationship={() => navigate("relationships")}
-              save={(m) => {
-                const saved = persist({
-                  ...state,
-                  measurements: [...state.measurements, m],
-                });
-                setToast(
-                  saved
-                    ? txt(
-                        lang,
-                        "量測摘要已保存到此瀏覽器。",
-                        "Measurement summary saved in this browser.",
-                      )
-                    : unsavedMessage,
-                );
+              save={async (m) => {
+                const saved = await persist((s) => ({
+                  ...s,
+                  measurements: [...s.measurements, m],
+                }));
+                setToast(saved ? savedMessage : unsavedMessage);
               }}
             />
           )}
-          {page === "relationships" && (
+          {page === "relationships" && canUse && (
             <RelationshipsPage
-              key={`${hospitalId}-${personaId}`}
+              key={`${data.generation}-${hospitalId}-${personaId}`}
               lang={lang}
               hospital={hospitalId}
               persona={personaId}
@@ -636,15 +662,17 @@ export default function App() {
               support={() => navigate("resources")}
             />
           )}
-          {page === "checkin" && (
+          {page === "checkin" && canUse && (
             <CheckInPage
-              key={`${hospitalId}-${personaId}`}
+              key={`${data.generation}-${hospitalId}-${personaId}`}
               lang={lang}
+              storageDescription={modeLabel(lang, data.mode)}
               today={today}
               privacy={() => navigate("privacy")}
-              save={(values, note, immediate) => {
-                const saved = persist(
-                  upsertCheckIn(state, {
+              save={async (values, note, immediate) => {
+                if (immediate || hasSafetyLanguage(note)) setModal("safety");
+                const saved = await persist((s) =>
+                  upsertCheckIn(s, {
                     id: crypto.randomUUID(),
                     hospital: hospitalId,
                     persona: personaId,
@@ -652,25 +680,17 @@ export default function App() {
                     values,
                     note,
                     immediateSupport: immediate,
+                    recordedAt: new Date().toISOString(),
                   }),
                 );
                 navigate("home");
-                setToast(
-                  saved
-                    ? txt(
-                        lang,
-                        "今天的自評已保存到此瀏覽器。",
-                        "Your check-in is saved in this browser.",
-                      )
-                    : unsavedMessage,
-                );
-                if (immediate || hasSafetyLanguage(note)) setModal("safety");
+                setToast(saved ? savedMessage : unsavedMessage);
               }}
             />
           )}
-          {page === "resources" && (
+          {page === "resources" && canUse && (
             <ResourcesPage
-              key={hospitalId}
+              key={`${data.generation}-${hospitalId}`}
               lang={lang}
               hospital={hospital}
               book={setBooking}
@@ -681,12 +701,12 @@ export default function App() {
             <InsightsPage lang={lang} hospital={hospital} />
           )}
           {page === "privacy" && (
-            <PrivacyPage
+            <DataPage
+              key={`${data.generation}-${hospitalId}-${personaId}`}
               lang={lang}
-              state={state}
-              reload={() => setModal("reset")}
-              remove={() => setModal("delete")}
-              message={setToast}
+              data={data}
+              scope={{ hospital: hospitalId, persona: personaId }}
+              label={`${tr(hospital.name, lang)} / ${tr(persona.name, lang)}`}
             />
           )}
           {page === "about" && <AboutPage lang={lang} tour={startTour} />}
@@ -742,59 +762,6 @@ export default function App() {
           close={close}
         >
           <SafetyContent lang={lang} />
-        </Modal>
-      )}
-      {(modal === "reset" || modal === "delete") && (
-        <Modal
-          title={txt(
-            lang,
-            modal === "reset" ? "重新載入示範資料？" : "清除所有紀錄？",
-            modal === "reset"
-              ? "Reload the synthetic examples?"
-              : "Delete all records?",
-          )}
-          close={close}
-        >
-          <p>
-            {txt(
-              lang,
-              "將取代此瀏覽器所有示範醫院、角色的自評、備註、實測／匯入紀錄與模擬預約。想保留請先匯出。",
-              "This replaces check-ins, notes, measured/imported records and simulated bookings for all demo hospitals and personas in this browser. Export first to keep them.",
-            )}
-          </p>
-          <div className="modal-actions">
-            <button className="button secondary" onClick={close}>
-              {txt(lang, "取消", "Cancel")}
-            </button>
-            <button
-              className={`button ${modal === "delete" ? "danger" : "primary"}`}
-              onClick={() => {
-                const saved = persist(
-                  modal === "reset" ? seedState() : emptyState(),
-                );
-                setToast(
-                  saved
-                    ? txt(
-                        lang,
-                        modal === "reset"
-                          ? "已載入模擬紀錄。"
-                          : "所有紀錄已清除。",
-                        modal === "reset"
-                          ? "Synthetic examples loaded."
-                          : "All records deleted.",
-                      )
-                    : unsavedMessage,
-                );
-                close();
-              }}
-            >
-              {txt(
-                lang,
-                modal === "reset" ? "確認重載" : "確認清除",
-                modal === "reset" ? "Reload examples" : "Delete records",
-              )}
-            </button>
-          </div>
         </Modal>
       )}
       {modal === "tour" && (
@@ -866,8 +833,8 @@ export default function App() {
           <p className="alert info">
             {txt(
               lang,
-              "僅建立本機展示紀錄，不會送資料到醫院，也未安排醫療服務。",
-              "This creates a local demo record. No hospital receives data and no medical service is scheduled.",
+              "只建立模擬預約紀錄，依上方模式保存；不送出正式預約，也未安排醫療服務。",
+              "Creates a simulated booking in the storage mode shown above; no real appointment or medical service is arranged.",
             )}
           </p>
           <div className="modal-actions">
@@ -877,12 +844,12 @@ export default function App() {
             <button
               className="button primary"
               disabled={bookings.some((b) => b.resource === booking.id)}
-              onClick={() => {
+              onClick={async () => {
                 if (bookings.some((b) => b.resource === booking.id)) return;
-                const saved = persist({
-                  ...state,
+                const saved = await persist((s) => ({
+                  ...s,
                   bookings: [
-                    ...state.bookings,
+                    ...s.bookings,
                     {
                       id: crypto.randomUUID(),
                       hospital: hospitalId,
@@ -891,13 +858,13 @@ export default function App() {
                       created: new Date().toISOString(),
                     },
                   ],
-                });
+                }));
                 setToast(
                   saved
                     ? txt(
                         lang,
-                        "已建立模擬預約，沒有送出資料。",
-                        "Simulated booking saved. No data was sent.",
+                        "已建立模擬預約紀錄，沒有安排醫療服務。",
+                        "Simulated booking recorded; no medical service scheduled.",
                       )
                     : unsavedMessage,
                 );
