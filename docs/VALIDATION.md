@@ -4,7 +4,7 @@ Prototype verification only; not clinical, regulatory, independent product or se
 
 ## Automated
 
-`npm run check`: TypeScript plus 21 Node tests. Coverage: development-set separation, routing, abstention, explicit safety-language counterexamples, bilingual tokenization, synthetic record validity, same-day updates, hospital/persona scoping, corrupt structures, transparent averages, aggregate suppression, independence from personal inputs, local dates.
+`npm run check`: TypeScript plus 22 Node tests. Coverage: development-set separation, routing, abstention, explicit safety-language counterexamples, bilingual tokenization, synthetic record validity, same-day updates, hospital/persona scoping, corrupt structures, transparent averages, aggregate suppression, independence from personal inputs, local dates, and explicit reporting of browser storage failures.
 
 Local production build and TypeScript checks passed with Node 24.22.3 and the available pnpm runtime. GitHub Actions verifies the npm installation/check/build path; inspect the Actions run for the exact commit and remote outcome.
 

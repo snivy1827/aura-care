@@ -114,8 +114,15 @@ export default function App() {
   };
   const persist = (s: SavedState) => {
     setState(s);
-    setStorageError(!saveState(s));
+    const saved = saveState(s);
+    setStorageError(!saved);
+    return saved;
   };
+  const unsavedMessage = txt(
+    lang,
+    "更動只保留在本次畫面，未寫入瀏覽器；重新整理可能遺失變更或恢復舊紀錄。",
+    "Changes exist only in this session. Refreshing may lose changes or restore older records.",
+  );
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 5000);
@@ -424,12 +431,18 @@ export default function App() {
               }}
               bookings={bookings}
               removeBooking={(id) => {
-                persist({
+                const saved = persist({
                   ...state,
                   bookings: state.bookings.filter((b) => b.id !== id),
                 });
                 setToast(
-                  txt(lang, "已移除模擬預約。", "Simulated booking removed."),
+                  saved
+                    ? txt(
+                        lang,
+                        "已移除模擬預約。",
+                        "Simulated booking removed.",
+                      )
+                    : unsavedMessage,
                 );
               }}
             />
@@ -441,7 +454,7 @@ export default function App() {
               today={today}
               privacy={() => navigate("privacy")}
               save={(values, note, immediate) => {
-                persist(
+                const saved = persist(
                   upsertCheckIn(state, {
                     id: crypto.randomUUID(),
                     hospital: hospitalId,
@@ -454,11 +467,13 @@ export default function App() {
                 );
                 navigate("home");
                 setToast(
-                  txt(
-                    lang,
-                    "今天的自評已保存到此瀏覽器。",
-                    "Your check-in is saved in this browser.",
-                  ),
+                  saved
+                    ? txt(
+                        lang,
+                        "今天的自評已保存到此瀏覽器。",
+                        "Your check-in is saved in this browser.",
+                      )
+                    : unsavedMessage,
                 );
                 if (immediate || hasSafetyLanguage(note)) setModal("safety");
               }}
@@ -558,15 +573,21 @@ export default function App() {
             <button
               className={`button ${modal === "delete" ? "danger" : "primary"}`}
               onClick={() => {
-                persist(modal === "reset" ? seedState() : emptyState());
+                const saved = persist(
+                  modal === "reset" ? seedState() : emptyState(),
+                );
                 setToast(
-                  txt(
-                    lang,
-                    modal === "reset" ? "已載入模擬紀錄。" : "所有紀錄已清除。",
-                    modal === "reset"
-                      ? "Synthetic examples loaded."
-                      : "All records deleted.",
-                  ),
+                  saved
+                    ? txt(
+                        lang,
+                        modal === "reset"
+                          ? "已載入模擬紀錄。"
+                          : "所有紀錄已清除。",
+                        modal === "reset"
+                          ? "Synthetic examples loaded."
+                          : "All records deleted.",
+                      )
+                    : unsavedMessage,
                 );
                 close();
               }}
@@ -662,7 +683,7 @@ export default function App() {
               disabled={bookings.some((b) => b.resource === booking.id)}
               onClick={() => {
                 if (bookings.some((b) => b.resource === booking.id)) return;
-                persist({
+                const saved = persist({
                   ...state,
                   bookings: [
                     ...state.bookings,
@@ -676,11 +697,13 @@ export default function App() {
                   ],
                 });
                 setToast(
-                  txt(
-                    lang,
-                    "已建立模擬預約，沒有送出資料。",
-                    "Simulated booking saved. No data was sent.",
-                  ),
+                  saved
+                    ? txt(
+                        lang,
+                        "已建立模擬預約，沒有送出資料。",
+                        "Simulated booking saved. No data was sent.",
+                      )
+                    : unsavedMessage,
                 );
                 close();
               }}

@@ -13,10 +13,29 @@ import {
   localDate,
   MIN_COHORT,
   score,
+  saveState,
   seedState,
   upsertCheckIn,
   validState,
 } from "../src/care/storage.ts";
+
+test("browser storage failure returns an explicit failure", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      setItem() {
+        throw new Error("quota or blocked storage");
+      },
+    },
+  });
+  try {
+    assert.equal(saveState(emptyState()), false);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else delete globalThis.localStorage;
+  }
+});
 
 const scenarios = [
   ["sleep", "大夜下班後躺在床上都無法入睡"],
