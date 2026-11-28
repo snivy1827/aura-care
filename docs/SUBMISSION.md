@@ -1,5 +1,7 @@
 # Devpost draft
 
+For the current field-by-field submission text, use [DEVPOST-FIELDS.md](DEVPOST-FIELDS.md). The text below is the shorter project overview. Neither file is evidence of an entry being submitted.
+
 **Name:** AURA Care
 
 **Tagline:** Measure attention, connect sleep and shift patterns, and reach your hospital’s support.
@@ -18,7 +20,7 @@ Create an isolated synthetic judge account under Data & privacy. Copy its genera
 
 Hospital employees care for others, yet finding support for themselves can be difficult. A service may exist while its name, hours, referral process or confidentiality boundaries remain unclear. Hospitals need a reusable doorway they can connect to their own reviewed resources, rather than another fixed external wellness directory.
 
-My hypothesis is that a brief moment of reflection should lead to a practical, understandable support option, without turning feelings into a performance score. I have not yet validated this hypothesis through staff interviews or a real deployment.
+My hypothesis is that a brief moment of reflection should lead to a practical, understandable support option, without turning feelings into a performance score. Staff interviews and a real hospital pilot remain future work. A synthetic-only public account backend is deployed for judges.
 
 ## What it does
 
@@ -30,7 +32,7 @@ Hospitals can deploy their own copy, replace a validated JSON resource directory
 
 Employees describe a need in their own words, inspect a relevant service's source and access conditions, save a simulated booking, and control their browser records.
 
-Two fictional hospitals demonstrate different services. A separate hospital view uses independent synthetic aggregates, suppressing groups below five. It never reads personal entries or measurements. Institutions, services and initial history are fictional; actual responses and imports have explicit provenance. No medical service, notification or appointment takes place. Video/raw intervals are not saved or uploaded; summaries stay in browser storage.
+Two fictional hospitals demonstrate different services. A separate hospital view uses independent synthetic aggregates, suppressing groups below five. It never reads personal entries or measurements. Institutions, services and initial history are fictional; actual responses and imports have explicit provenance. No medical service, notification or appointment takes place. Video/raw intervals are not saved or uploaded. Synthetic account summaries are saved to the deployed backend; guest/local-vault records do not silently upload.
 
 ## How I built it
 
@@ -74,4 +76,4 @@ Reused foundation: an existing MIT-licensed React/TypeScript/Vite codebase by RK
 - Review claims against actual experience and contributions.
 - Confirm the entry is submitted, not merely saved, by **2026-11-30 12:59 Asia/Taipei**.
 
-[Official rules](https://stem2connect-online-hackathon.devpost.com/rules), checked 2026-11-28.
+[Official rules](https://stem2connect-online-hackathon.devpost.com/rules), checked 2026-11-29.

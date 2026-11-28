@@ -6,7 +6,7 @@ A configurable, bilingual hospital staff wellbeing starter combining measured at
 
 **Hospital-owned resources. A reusable staff doorway. · STEM2Connect 2026 · Healthcare**
 
-[繁體中文](README.zh-TW.md) · [Submission draft](docs/SUBMISSION.md) · [Demo script](docs/DEMO-SCRIPT.md) · [Methods & validation](docs/VALIDATION.md)
+[繁體中文](README.zh-TW.md) · [Judge's quick start](docs/JUDGES-QUICKSTART.md) · [Devpost fields](docs/DEVPOST-FIELDS.md) · [Demo script](docs/DEMO-SCRIPT.md) · [Methods & validation](docs/VALIDATION.md)
 
 ## Try it
 
@@ -26,7 +26,7 @@ Start with **Measurements**: run a 30-second practice, or **Try synthetic interv
 4. In **Hospital insights**, choose **Administration + Night shift** to demonstrate small-group suppression.
 5. In **Data & privacy**, manage revisions, single/date-range deletion with one-page undo, encrypted scoped backups and previewed merge/replace restore. Enable an encrypted local vault to retain data across reloads. Legacy plaintext data is detected without automatic loading/deletion.
 
-**Institutions, services, slots and initial history are fictional. Actual measurements and user imports have separate provenance labels. Video/raw intervals are not stored or uploaded. Guest mode is memory-only; explicit local persistence is encrypted. A separately self-hosted account server can store encrypted summaries after sign-in. This is an unvalidated research prototype, with no real appointment, referral or emergency monitoring.**
+**Institutions, services, slots and initial history are fictional. Actual measurements and user imports have separate provenance labels. Video/raw intervals are not stored or uploaded. Guest mode is memory-only; explicit local persistence is encrypted. The public account backend stores synthetic summaries with platform-managed database encryption; the separate self-hosted Node backend adds application-encrypted records. This is an unvalidated research prototype, with no real appointment, referral or emergency monitoring.**
 
 ## Real account version
 
