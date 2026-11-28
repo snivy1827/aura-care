@@ -37,6 +37,10 @@ The included `jsonDirectoryProvider(url)` implements this interface and validate
 
 New hospitals have no synthetic personal history or aggregate statistics by default. Loading their service directory does not invent employee health data.
 
+## Working device-export integration
+
+In addition to directory loading, the **Measurements** page imports ECG RR or PPG interval JSON via a local file or paste. It computes metrics with explicit method, device, timestamp, synthetic flag and artifact indices. This is a working device-export contract, not a live hospital database connection. See [measurements and exact schema](MEASUREMENTS.md). Map approved exports into that format on the hospital side; do not place individual intervals in public configuration. Context currently comes from the employee form, not a live roster or sleep-device feed.
+
 ## Future backend integration — not implemented
 
 Start with reviewed support directories, not employee medical records. The current public JSON demonstrates the portal's data boundary; no hospital database, SSO or real appointment service is connected.

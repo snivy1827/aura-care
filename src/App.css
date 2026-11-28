@@ -2627,3 +2627,334 @@ textarea::placeholder {
   font-size: 0.4rem;
   letter-spacing: 0.09em;
 }
+.measurement-intro,
+.measurement-context,
+.rr-import,
+.relationship-explorer,
+.result-card,
+.measurement-methods {
+  margin-bottom: 22px;
+}
+.measurement-intro h2 {
+  margin: 15px 0 12px;
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+.measurement-intro p,
+.measurement-tool p,
+.measurement-context p,
+.rr-import p,
+.measurement-methods p {
+  line-height: 1.8;
+}
+.measurement-fields {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.measurement-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4c485d;
+  min-width: 0;
+}
+.measurement-fields input,
+.measurement-fields select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d8d4e2;
+  background: white;
+  border-radius: 10px;
+  color: #3b354f;
+  font: inherit;
+  min-height: 46px;
+}
+.measurement-fields small {
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.measurement-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-bottom: 22px;
+  align-items: start;
+}
+.measurement-grid > .panel {
+  min-width: 0;
+  height: 100%;
+}
+.measurement-tool h2,
+.rr-import h2 {
+  font-size: 21px;
+  margin: 18px 0 12px;
+}
+.measurement-tool .data-buttons {
+  margin: 18px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pvt-arena {
+  width: 100%;
+  min-height: 210px;
+  background: #edeaf3;
+  border: 2px solid #d6cfe4;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 24px;
+  color: #575063;
+  touch-action: manipulation;
+  user-select: none;
+}
+.pvt-arena strong {
+  font-size: 28px;
+}
+.pvt-arena span {
+  font-size: 15px;
+}
+.pvt-arena.ready {
+  background: #175e50;
+  border-color: #175e50;
+  color: white;
+}
+.pvt-arena:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.task-feedback {
+  min-height: 28px;
+  font-size: 14px;
+  color: #594675;
+}
+.camera-preview {
+  margin: 24px 0 18px;
+  aspect-ratio: 4/3;
+  background: #24232d;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.camera-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform: scaleX(-1);
+  display: block;
+}
+.camera-preview > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ede9f7;
+}
+.camera-roi {
+  position: absolute;
+  top: 20%;
+  left: 36%;
+  width: 28%;
+  height: 12%;
+  border: 2px solid #a3f4d9;
+  border-radius: 4px;
+  box-shadow: 0 0 0 999px #00000018;
+}
+.camera-preview > strong {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  background: #201b2bc9;
+  color: white;
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+.measurement-metric {
+  border-radius: 12px;
+  background: #f5f3f9;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.measurement-metric span {
+  color: #625b70;
+  font-size: 13px;
+}
+.measurement-metric strong {
+  color: #463459;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.measurement-mode {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.measurement-warning,
+.measurement-error {
+  background: #fff4da;
+  border-left: 3px solid #b27d1b;
+  padding: 14px 18px;
+  color: #72501a;
+  border-radius: 6px;
+  line-height: 1.7;
+}
+.measurement-error {
+  background: #fff0ee;
+  color: #8c3834;
+  border-color: #a24640;
+}
+.relationship-summary {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  background: #f7f5fb;
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.relationship-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 90px;
+}
+.relationship-summary span {
+  font-size: 13px;
+  color: #696173;
+}
+.relationship-summary strong {
+  font-size: 32px;
+  color: #665082;
+}
+.relationship-summary p {
+  margin: 0;
+  line-height: 1.7;
+}
+.relationship-chart {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  font-size: 13px;
+  fill: #655d71;
+}
+.scatter-empty {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  text-align: center;
+  background: #faf9fc;
+  color: #746d80;
+  border-radius: 12px;
+  line-height: 1.8;
+}
+.measurement-table-wrap {
+  overflow-x: auto;
+}
+.measurement-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.measurement-table th,
+.measurement-table td {
+  padding: 13px 15px;
+  text-align: left;
+  border-bottom: 1px solid #e8e4ef;
+  line-height: 1.6;
+}
+.measurement-table th {
+  background: #f6f3fa;
+  color: #61516f;
+  font-weight: 600;
+}
+.measurement-table td {
+  color: #5c5568;
+}
+.measurement-home {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 22px;
+  background: linear-gradient(110deg, #eff8f4, #f5f2fb);
+  flex-wrap: wrap;
+}
+.measurement-home > div {
+  flex: 1;
+  min-width: 200px;
+}
+.measurement-home h2 {
+  font-size: 21px;
+  margin: 0 0 9px;
+}
+.measurement-home p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+.relationship-explorer .card-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 1100px) {
+  .measurement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .measurement-fields {
+    grid-template-columns: 1fr;
+  }
+  .metric-row {
+    grid-template-columns: 1fr;
+  }
+  .relationship-summary {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .relationship-summary > p {
+    flex-basis: 100%;
+  }
+  .measurement-home > .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.rr-paste {
+  margin-top: 22px;
+}
+.rr-paste label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.rr-paste textarea {
+  width: 100%;
+  border: 1px solid #d8d4e2;
+  border-radius: 10px;
+  padding: 14px;
+  font: 13px/1.6 monospace;
+  resize: vertical;
+}

@@ -2,7 +2,7 @@
 
 **Care for the people who care.**
 
-A configurable, bilingual staff wellbeing portal starter that hospitals can deploy and connect to their own reviewed support directories. Employee check-ins and explainable on-device resource navigation are the first demonstration workflow.
+A configurable, bilingual hospital staff wellbeing starter combining measured attention, experimental camera pulse, ECG/wearable interval import, sleep/shift relationships and explainable support navigation. Hospitals can deploy it and connect their reviewed directories and device exports.
 
 **Hospital-owned resources. A reusable staff doorway. · STEM2Connect 2026 · Healthcare**
 
@@ -12,7 +12,9 @@ A configurable, bilingual staff wellbeing portal starter that hospitals can depl
 
 Public demo: **https://snivy1827.github.io/aura-care/**
 
-No account, API key or ChatGPT access required. Switch English / Traditional Chinese in the header. The **Judge’s tour** explains four demonstration steps.
+No account, API key or ChatGPT access required. Switch English / Traditional Chinese in the header. The **Judge’s tour** includes measurements and relationships.
+
+Start with **Measurements**: run a 30-second practice, or **Try synthetic intervals** to compute interval metrics without hardware. The full attention task takes 3 minutes; optional local camera pulse takes 60 seconds. Open **Relationships & records → Separate synthetic example** to explore six relationships without pretending the examples are personal measurements. A real personal coefficient requires at least 7 paired days.
 
 1. Select Qingchuan Medical Center and Shift nurse. Open **Daily check-in → Night-shift example**, confirm browser-local storage, then save.
 2. Open **Find support**. Search `I cannot sleep after night shifts`. Inspect the topic, text clues, hospital source and access conditions.
@@ -20,7 +22,7 @@ No account, API key or ChatGPT access required. Switch English / Traditional Chi
 4. In **Hospital insights**, choose **Administration + Night shift** to demonstrate small-group suppression.
 5. Export, clear or reload examples in **Data & privacy**.
 
-**All institutions, services, slots and initial records are fictional. No real appointment, referral or emergency monitoring takes place. Use fictional inputs only.**
+**Institutions, services, slots and initial history are fictional. Actual measurements and user imports have separate provenance labels. Video/raw intervals are not stored or uploaded; summaries are browser-local. This is an unvalidated research prototype, with no real appointment, referral or emergency monitoring. Avoid personal health details on shared demo devices.**
 
 ## The problem and the product
 
@@ -41,6 +43,10 @@ The current demonstration uses synthetic JSON and does not connect to a real int
 
 ## Working features
 
+- Three-minute PVT-B-inspired attention task: actual response times, median/mean, ≥355ms responses, false starts and omissions; separate 30-second practice and interruption handling.
+- Optional 60-second camera pulse estimation with lighting, motion, frame coverage, spectral concentration and periodicity checks. Insufficient signal produces **no pulse number**, with no fabricated HRV or normal-range clamp.
+- ECG RR / PPG interval JSON file or paste import: mean rate, RMSSD, sample SDNN, artifact rejection. HRV and PRV stay separate. Relationships require ≥5-minute records with comparable durations.
+- Six contextual relationships, scatterplot + data table, ≥7 paired-day Pearson rule, same-device/shift personal baselines and explicit separation of synthetic examples.
 - Responsive English / Traditional Chinese interface and guided judge walkthrough.
 - Five custom reflection items: mood, sleep, energy, room to recover and feeling supported.
 - Local persistence, same-day updates, fourteen days of synthetic history per persona, chart data table.
@@ -89,6 +95,8 @@ The included Actions workflow verifies and builds the app before deploying `dist
 For Vercel/Netlify, use `npm run build`, output `dist/`. Vite defaults to `/`; `GITHUB_PAGES=true` changes the base to `/aura-care/`. Update the base if renaming the repo. **There is no Sites or ChatGPT hosting dependency.**
 
 ## Source map
+
+Measurement algorithms, quality rules and provenance live in `src/care/measurements.ts`; the tools are in `MeasurementPage.tsx`, relationships in `RelationshipsPage.tsx`, and signal/interval/relationship tests in `tests/measurements.test.mjs`. [Measurement methods & data contracts](docs/MEASUREMENTS.md).
 
 Hospital onboarding is in `src/care/IntegrationPage.tsx`; `src/care/directory.ts` defines and validates the provider contract. The editable configuration is `public/directories/hospitals.json`, with provider tests in `tests/directory.test.mjs`.
 

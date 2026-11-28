@@ -1,10 +1,12 @@
 import type { CheckIn, SavedState } from "./types";
 import { validHospitalId } from "./directory.ts";
+import { validMeasurement } from "./measurements.ts";
 export const STORAGE_KEY = "aura-care-demo-v1";
 export const emptyState = (): SavedState => ({
   version: 1,
   checkins: [],
   bookings: [],
+  measurements: [],
   seeded: false,
 });
 export function localDate(d = new Date()): string {
@@ -15,6 +17,10 @@ export function validState(value: unknown): value is SavedState {
   const s = value as SavedState;
   return (
     s.version === 1 &&
+    (s.measurements === undefined ||
+      (Array.isArray(s.measurements) &&
+        s.measurements.length <= 10000 &&
+        s.measurements.every(validMeasurement))) &&
     typeof s.seeded === "boolean" &&
     Array.isArray(s.checkins) &&
     s.checkins.length <= 10000 &&
@@ -46,7 +52,9 @@ export function validState(value: unknown): value is SavedState {
 export function loadState(): SavedState {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    return validState(s) ? s : emptyState();
+    return validState(s)
+      ? { ...s, measurements: s.measurements ?? [] }
+      : emptyState();
   } catch {
     return emptyState();
   }
@@ -115,7 +123,7 @@ export function seedState(today = new Date()): SavedState {
         });
       }
     }
-  return { version: 1, checkins, bookings: [], seeded: true };
+  return { version: 1, checkins, bookings: [], measurements: [], seeded: true };
 }
 export const MIN_COHORT = 5;
 export function cohortSummary(

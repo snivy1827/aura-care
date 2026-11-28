@@ -31,8 +31,8 @@ export function IntegrationPage({
         <p>
           {txt(
             lang,
-            "AURA Care 是各醫院可自行部署與延伸的員工健康支持入口範本。保留員工自評、資源導航與資料控制流程，替換院方清單，即可開始建立符合本院需求的入口。",
-            "AURA Care is a deployable starting point for hospital staff wellbeing portals. Keep the check-in, navigation and data-control workflows, and replace the directory with your hospital’s reviewed resources.",
+            "AURA Care 是各醫院可自行部署與延伸的員工健康支持入口範本，結合注意力實測、脈搏、裝置間期與睡眠／班表關聯。替換院方資源清單，或依標準格式匯入裝置間期，即可開始驗證本院需求。",
+            "AURA Care is a deployable staff wellbeing starter combining measured attention, pulse, device intervals and sleep/shift relationships. Replace the hospital directory or import device intervals through the standard contract to start testing your workflow.",
           )}
         </p>
         <a

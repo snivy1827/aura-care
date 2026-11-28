@@ -40,6 +40,8 @@ import { SafetyContent, TrendChart } from "./ui";
 export type Page =
   | "home"
   | "checkin"
+  | "measurements"
+  | "relationships"
   | "resources"
   | "insights"
   | "privacy"
@@ -1064,8 +1066,8 @@ export function PrivacyPage({
       title: txt(lang, "保存在你的瀏覽器", "Stored in your browser"),
       body: txt(
         lang,
-        "自評、備註與模擬預約使用 localStorage。沒有伺服器同步；換裝置或清除瀏覽器資料後不會保留。",
-        "Check-ins, notes and simulated bookings use localStorage. There is no server sync; changing devices or clearing browser data removes access.",
+        "自評、備註、量測摘要與模擬預約使用 localStorage。影片與原始心搏間期不保存；沒有伺服器同步，換裝置或清除瀏覽器資料後不會保留。",
+        "Check-ins, notes, measurement summaries and simulated bookings use localStorage. Video and raw intervals are not saved. There is no server sync; changing devices or clearing browser data removes access.",
       ),
     },
     {
@@ -1108,7 +1110,7 @@ export function PrivacyPage({
               ...state,
               exportedAt: new Date().toISOString(),
               notice:
-                "DEMO DATA ONLY. Fictional institutions. Self-report is not diagnosis.",
+                "Fictional hospitals. Synthetic fixtures, locally measured and user-imported records are labelled separately. Not diagnosis. This export may contain personal measurements; review before sharing.",
             },
             null,
             2,
@@ -1144,8 +1146,8 @@ export function PrivacyPage({
         <p>
           {txt(
             lang,
-            `此瀏覽器有 ${state.checkins.length} 筆自評、${state.bookings.length} 筆模擬預約，包含所有示範醫院與角色。`,
-            `This browser contains ${state.checkins.length} check-ins and ${state.bookings.length} simulated bookings across all demo hospitals and personas.`,
+            `此瀏覽器有 ${state.checkins.length} 筆自評、${state.measurements.length} 筆量測紀錄、${state.bookings.length} 筆模擬預約，包含所有示範醫院與角色。匯出可能包含個人實測資料，分享前請檢查。`,
+            `This browser contains ${state.checkins.length} check-ins, ${state.measurements.length} measurements and ${state.bookings.length} simulated bookings across all demo hospitals/personas. Review personal measurements before sharing an export.`,
           )}
         </p>
         <div className="data-buttons">
@@ -1182,8 +1184,8 @@ export function AboutPage({ lang, tour }: { lang: Lang; tour: () => void }) {
         <p>
           {txt(
             lang,
-            "AURA Care 提供可共用的員工自評、資源導航與支持流程，讓各醫院以自己的院內資源建立入口。現版用兩家模擬醫院展示可替換資料清單，作為後續院內串接的開端。",
-            "AURA Care provides reusable staff check-ins, resource navigation and support workflows. Each hospital can build its own doorway using its reviewed resources. Two fictional hospitals demonstrate replaceable directories as a starting point for future integration.",
+            "AURA Care 結合注意力實測、鏡頭脈搏、心電／穿戴間期匯入與睡眠班表關聯，再連到院內支持。各醫院可替換資源清單並自行部署。兩家虛構醫院展示資料界面；不是已上線的院內監測系統。",
+            "AURA Care combines measured attention, camera pulse, ECG/wearable interval import and sleep/shift relationships with hospital support navigation. Hospitals can replace the directory and deploy their own version. Two fictional hospitals demonstrate the interface; this is not an operational hospital monitoring service.",
           )}
         </p>
         <button className="button primary" onClick={tour}>

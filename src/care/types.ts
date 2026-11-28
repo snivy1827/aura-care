@@ -1,3 +1,4 @@
+import type { Measurement } from "./measurements";
 export type Lang = "zh" | "en";
 export type Topic =
   "sleep" | "workload" | "relationships" | "emotions" | "practical" | "general";
@@ -42,6 +43,7 @@ export interface SavedState {
   version: 1;
   checkins: CheckIn[];
   bookings: Booking[];
+  measurements: Measurement[];
   seeded: boolean;
 }
 export const tr = (value: Localized, lang: Lang) => value[lang];

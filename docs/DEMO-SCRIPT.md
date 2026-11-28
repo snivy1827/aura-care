@@ -1,69 +1,68 @@
-# Video plan — target 5:20, maximum 6:00
+# Video plan — target 5:40, maximum 6:00
 
-English interface, readable desktop size. Reset synthetic examples first. Show working interactions rather than slides. Use fictional data only.
+English interface, readable desktop size. Use synthetic context/intervals, with provenance labels visible. Prepare a recording of the actual 3-minute task if showing its completion: disclose any time compression. Camera access is voluntary; do not film a person's face or private readings without their consent. This plan is not a claim that a human validation study took place.
 
-## 0:00–0:35 — The person
+## 0:00–0:30 — The problem
 
-**Show:** Home, Qingchuan, Shift nurse.
+**Show:** Home → Measurements.
 
-> Hospital employees care for everyone else. When they need support themselves, knowing where to start is not always easy. Imagine a nurse after several night shifts: sleep is poor, energy is low, and support services are scattered across different channels.
+> Hospital staff need more than another wellness questionnaire. A nurse after a night shift may want to understand changes in attention and recovery, then find the right hospital support. AURA Care connects measurement, personal patterns and the hospital's own resources.
+
+## 0:30–1:25 — Actual attention responses
+
+**Show:** Fictional sleep/shift context → 30-second practice → respond → result with the practice label. Point to the full 3-minute option.
+
+> This is actual browser response timing. The full task takes three minutes, inspired by PVT-B. It records response times, false starts, omissions and responses at or above the research reference of 355 milliseconds.
 >
-> AURA Care is a reusable staff support portal starter. Each hospital can connect its own reviewed resources, while employees get one clear doorway from reflection to support.
+> The short practice is explicitly excluded from analysis. Device latency matters, and this browser implementation is not the validated research instrument. It does not decide whether someone is fit for work.
 
-## 0:35–1:25 — Notice
+## 1:25–2:15 — Physiological signals and honest quality
 
-**Show:** Daily check-in → Night-shift example → storage acknowledgment → save → refresh.
+**Show:** Camera controls and quality explanation → Try synthetic intervals → synthetic result label.
 
-> These five questions are custom reflection, not a diagnostic scale. I notice my mood, sleep, energy, room to recover, and support. These are fictional demo answers.
+> The optional camera tool collects a local forehead signal for sixty seconds. It checks coverage, light, motion and periodicity. Insufficient signal gives no pulse number. Video is not recorded or uploaded, and camera pulse does not fabricate HRV.
 >
-> Saving updates today's record. It stays in this browser. The trend compares with my past; initial history is explicitly synthetic. The average is not a depression probability or clinical threshold.
+> Hospitals can map a device export to this JSON interval contract. Here I am deliberately using synthetic intervals. The same pipeline calculates mean rate, RMSSD, SDNN and artifact rejection. ECG HRV and PPG pulse variability stay separate. Short recordings do not enter relationship analysis.
 
-## 1:25–2:45 — Choose and reach
+## 2:15–3:15 — Connect measurements to context
 
-**Show:** Find support → type `I cannot sleep after night shifts` → search → service details → simulated booking → Home → switch hospital.
+**Show:** Relationships & records → personal empty/insufficient state → Separate synthetic example → sleep/attention scatterplot → paired table → ECG HRV option.
 
-> I don't have to know the program's name. I describe a need. A small on-device classifier routes it to a resource topic and retrieves from this hospital's directory.
+> Personal data starts empty. A correlation only appears after seven paired days; repeated trials on one day do not inflate the count. This separate fourteen-day example is synthetic and intentionally patterned to explain the interface.
 >
-> I can see text clues, source, hours and access conditions. The model does not invent a treatment. I can save a simulated booking: no hospital receives the request.
+> Six comparisons cover sleep, hours into the shift, caffeine, ECG HRV, PPG PRV, and nearby pulse/attention readings. Devices and methods stay separate; activity and duration rules exclude incomparable records. These are descriptive relationships, not evidence that sleep caused a result or that someone has a mental illness.
+
+## 3:15–4:10 — Turn a question into support
+
+**Show:** Find support → `I cannot sleep after night shifts` → source/access conditions → simulated booking → switch hospitals.
+
+> Measurements alone do not tell a caregiver where to go next. A small on-device model routes a stated need to reviewed resources from the selected hospital. It shows source and access conditions, without inventing therapy.
 >
-> Switching hospitals changes the service directory and demo records. This demonstrates an integration shape; I have not connected real hospital databases.
+> This is multinomial Naive Bayes trained on 120 synthetic bilingual examples. It is the product's trained AI; signal processing and correlations are deterministic. Uncertain queries keep all topics open. Booking is simulated, with no real referral.
 
-## 2:45–3:35 — AI with boundaries
+## 4:10–4:50 — Data control and hospital ownership
 
-**Show:** Search `xyzqv 928372`; open Need immediate support.
+**Show:** Data & privacy → Hospital insights → For hospitals.
 
-> This is a multinomial Naive Bayes model, trained on 120 synthetic bilingual examples. It learns token likelihoods for five resource topics. It is not an LLM or therapist.
+> Local summaries can be exported or cleared. The hospital view uses independent synthetic aggregates, never personal measurements. Small-group suppression is a demo rule, not production anonymity.
 >
-> Unfamiliar inputs keep all options open. Explicit safety-language rules take priority, and immediate support is accessible without the classifier. There is no live monitoring, and keyword rules do not replace human safety assessment.
+> A hospital can deploy its own copy, replace the validated resource directory and map device exports. Live databases, rosters, sleep feeds, SSO and real booking systems are not connected. Those require a hospital-controlled backend and proper governance.
 
-## 3:35–4:20 — Workplace conditions
+## 4:50–5:40 — Evidence, learning and next step
 
-**Show:** Hospital insights → Administration + Night shift.
+**Show:** Methods links / repository tests → return Home.
 
-> Supporting staff also means considering working conditions. This view uses separate synthetic aggregates, not the private entries I typed.
+> Automated tests check timing summaries, low-quality signal rejection, pulse fixtures outside typical resting ranges, interval artifacts, synthetic exclusion and relationship eligibility. The source includes reproducible deployment and an honest validation record. Algorithm tests are not clinical validation.
 >
-> Small groups are hidden. This is a visible prototype rule, not production anonymity. Real deployment needs governance and protection against repeated-query inference.
-
-## 4:20–4:55 — Control and verification
-
-**Show:** Data & privacy controls; language toggle.
-
-> Users can export or clear their local records. The app works in Chinese and English, on desktop and mobile, without an API key or ChatGPT login.
+> The main lesson was that a plausible number is not necessarily a measurement. I would next compare camera signals against synchronized reference devices and test the workflow with staff. Public nurse-wearable and camera-reference datasets are documented as future candidates; this release has not been trained or benchmarked on them.
 >
-> Tests cover routing, uncertainty, explicit safety language, scoped records, daily updates and small groups. Thirty synthetic development cases produced 26 correct routes and four abstentions. This is not independent validation.
-
-## 4:55–5:20 — How a hospital starts
-
-**Show:** For hospitals → loaded JSON configuration and download → Home.
-
-> A hospital can start from this open-source portal, replace the versioned directory configuration and deploy on its approved host. The app validates that data and keeps hospital records scoped. A real hospital backend can later implement the same provider contract; database credentials stay on the backend. SSO, authorization and real bookings remain future work.
->
-> I used OpenAI Codex for coding assistance, reviewed the logic and tested the result. My main lesson was to make data boundaries and uncertainty visible. AURA Care gives hospitals a starting point and gives caregivers a practical next step.
+> OpenAI Codex assisted the implementation; I am responsible for understanding and presenting it. AURA Care gives hospitals a practical starting point: measure, understand and reach support.
 
 ## 錄製提醒
 
-- 用自己的話，慢慢講，預留剪輯時間，總長約 5:00–5:40。
-- 不加入未做的訪談、引言、節省時間或健康成效。
-- 畫面要能讀清楚來源與題目，不拍私人分頁／真實健康資料。
-- 授權與必要既有程式揭露放在文件，影片主線聚焦醫院如何使用入口。
-- 完成影片後上傳公開／不公開連結 YouTube 或 Vimeo，將真實網址放入 Devpost。
+- 全長約 5:20–5:50，超過時優先縮短術語說明，保留操作與資料標籤。
+- 影片主角用單一夜班情境；不要逐頁朗讀功能。
+- 完整 3 分鐘測驗若剪輯縮時，註記「實測過程縮時」；不要把 30 秒練習稱為正式檢測。
+- 不編造訪談、真人資料、疾病準確率、外部資料庫訓練或醫院合作。
+- 授權與最低必要既有程式揭露放在提交文件。
+- 上傳 YouTube／Vimeo 公開或不公開連結，再填入 Devpost。此腳本不表示已錄影或提交。

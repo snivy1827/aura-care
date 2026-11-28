@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
+  Activity,
+  GitCompareArrows,
   Building2,
   CalendarDays,
   Check,
@@ -22,6 +24,8 @@ import {
 import { HOSPITALS, PERSONAS } from "./care/data";
 import { jsonDirectoryProvider } from "./care/directory";
 import { IntegrationPage } from "./care/IntegrationPage";
+import { MeasurementPage } from "./care/MeasurementPage";
+import { RelationshipsPage } from "./care/RelationshipsPage";
 import { hasSafetyLanguage } from "./care/model";
 import {
   currentRecords,
@@ -55,6 +59,18 @@ import { Breathing, Modal, SafetyContent } from "./care/ui";
 import "./App.css";
 const NAV = [
   { id: "home", icon: Home, zh: "我的日常", en: "My day" },
+  {
+    id: "measurements",
+    icon: Activity,
+    zh: "實際數據檢測",
+    en: "Measurements",
+  },
+  {
+    id: "relationships",
+    icon: GitCompareArrows,
+    zh: "數據關聯與紀錄",
+    en: "Relationships & records",
+  },
   { id: "checkin", icon: Heart, zh: "一分鐘自評", en: "Daily check-in" },
   { id: "resources", icon: Sparkles, zh: "尋找支持", en: "Find support" },
   { id: "insights", icon: Users, zh: "院方洞察", en: "Hospital insights" },
@@ -173,6 +189,24 @@ export default function App() {
   };
   const tour = [
     {
+      title: txt(lang, "先看實測能力", "Start with measurements"),
+      body: txt(
+        lang,
+        "在實際數據檢測做 30 秒練習，或直接試跑模擬間期。正式注意力測驗 3 分鐘；鏡頭脈搏需自願開啟鏡頭 60 秒。",
+        "Try the 30-second practice or synthetic interval import in Measurements. The full attention task takes 3 minutes; optional camera pulse takes 60 seconds.",
+      ),
+      page: "measurements" as Page,
+    },
+    {
+      title: txt(lang, "理解資料之間的關係", "Understand relationships"),
+      body: txt(
+        lang,
+        "在數據關聯與紀錄切換「獨立模擬關聯展示」，看睡眠、班表、脈搏與注意力的六組比較。個人實測不足時不顯示相關係數。",
+        "Open the separate synthetic example in Relationships & records. Explore six comparisons across sleep, shift context, pulse and attention. Personal coefficients remain hidden until enough paired days exist.",
+      ),
+      page: "relationships" as Page,
+    },
+    {
       title: txt(lang, "一個夜班後的早晨", "A morning after a night shift"),
       body: txt(
         lang,
@@ -214,6 +248,18 @@ export default function App() {
     },
   ];
   const heading: Record<Page, [string, string, string, string]> = {
+    measurements: [
+      "用實際量測，補足感受。",
+      "Measure beyond how you feel.",
+      "注意力、鏡頭脈搏與裝置間期；來源、方法與品質都看得見。",
+      "Attention, camera pulse and device intervals, with visible provenance and quality.",
+    ],
+    relationships: [
+      "看見自己的數據關係。",
+      "Explore your own patterns.",
+      "把實測與睡眠、班表情境一起看；資料不足就不下結論。",
+      "Relate measurements to sleep and shift context, with explicit data sufficiency.",
+    ],
     home: [
       "今天，也留一點溫柔給自己。",
       "A little care, just for you.",
@@ -267,8 +313,8 @@ export default function App() {
           <span className="demo-pill">DEMO</span>
           {txt(
             lang,
-            "虛構醫院與模擬資料 · 自評留在此瀏覽器 · 無真實預約",
-            "Fictional hospitals & synthetic data · Browser-local check-ins · No real bookings",
+            "虛構醫院 · 模擬與實測分開 · 個人紀錄留在此瀏覽器 · 無真實預約",
+            "Fictional hospitals · Synthetic & measured data separated · Browser-local records · No real bookings",
           )}
         </span>
         <button onClick={() => navigate("about")}>
@@ -486,36 +532,108 @@ export default function App() {
             )}
           </div>
           {page === "home" && (
-            <HomePage
-              findSupport={(topic) => {
-                setResourceTopic(topic);
-                navigate("resources");
-              }}
+            <>
+              <section className="measurement-home panel">
+                <span className="icon-tile mint">
+                  <Activity size={24} />
+                </span>
+                <div>
+                  <h2>
+                    {txt(
+                      lang,
+                      "不只問感受，也追蹤實測變化。",
+                      "Beyond a check-in: track measured changes.",
+                    )}
+                  </h2>
+                  <p>
+                    {txt(
+                      lang,
+                      "3 分鐘注意力、60 秒鏡頭脈搏、穿戴／心電 HRV 匯入，與睡眠及班表一起看。",
+                      "3-minute attention, 60-second camera pulse and wearable/ECG intervals, related to sleep and shift context.",
+                    )}
+                  </p>
+                </div>
+                <button
+                  className="button primary"
+                  onClick={() => navigate("measurements")}
+                >
+                  {txt(lang, "開始實測", "Measure now")}
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={() => navigate("relationships")}
+                >
+                  {txt(lang, "查看關聯", "Explore patterns")}
+                </button>
+              </section>
+              <HomePage
+                findSupport={(topic) => {
+                  setResourceTopic(topic);
+                  navigate("resources");
+                }}
+                lang={lang}
+                hospital={hospital}
+                records={records}
+                navigate={navigate}
+                breathing={() => setModal("breathing")}
+                sleep={() => {
+                  setResourceTopic("sleep");
+                  navigate("resources");
+                }}
+                bookings={bookings}
+                removeBooking={(id) => {
+                  const saved = persist({
+                    ...state,
+                    bookings: state.bookings.filter((b) => b.id !== id),
+                  });
+                  setToast(
+                    saved
+                      ? txt(
+                          lang,
+                          "已移除模擬預約。",
+                          "Simulated booking removed.",
+                        )
+                      : unsavedMessage,
+                  );
+                }}
+              />
+            </>
+          )}
+          {page === "measurements" && (
+            <MeasurementPage
+              key={`${hospitalId}-${personaId}`}
               lang={lang}
-              hospital={hospital}
-              records={records}
-              navigate={navigate}
-              breathing={() => setModal("breathing")}
-              sleep={() => {
-                setResourceTopic("sleep");
-                navigate("resources");
-              }}
-              bookings={bookings}
-              removeBooking={(id) => {
+              hospital={hospitalId}
+              persona={personaId}
+              relationship={() => navigate("relationships")}
+              save={(m) => {
                 const saved = persist({
                   ...state,
-                  bookings: state.bookings.filter((b) => b.id !== id),
+                  measurements: [...state.measurements, m],
                 });
                 setToast(
                   saved
                     ? txt(
                         lang,
-                        "已移除模擬預約。",
-                        "Simulated booking removed.",
+                        "量測摘要已保存到此瀏覽器。",
+                        "Measurement summary saved in this browser.",
                       )
                     : unsavedMessage,
                 );
               }}
+            />
+          )}
+          {page === "relationships" && (
+            <RelationshipsPage
+              key={`${hospitalId}-${personaId}`}
+              lang={lang}
+              hospital={hospitalId}
+              persona={personaId}
+              records={state.measurements.filter(
+                (m) => m.hospital === hospitalId && m.persona === personaId,
+              )}
+              measure={() => navigate("measurements")}
+              support={() => navigate("resources")}
             />
           )}
           {page === "checkin" && (
@@ -640,8 +758,8 @@ export default function App() {
           <p>
             {txt(
               lang,
-              "將取代此瀏覽器所有示範醫院、角色的自評、備註與模擬預約。想保留請先匯出。",
-              "This replaces check-ins, notes and simulated bookings for all demo hospitals and personas in this browser. Export first to keep them.",
+              "將取代此瀏覽器所有示範醫院、角色的自評、備註、實測／匯入紀錄與模擬預約。想保留請先匯出。",
+              "This replaces check-ins, notes, measured/imported records and simulated bookings for all demo hospitals and personas in this browser. Export first to keep them.",
             )}
           </p>
           <div className="modal-actions">
