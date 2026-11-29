@@ -8,7 +8,7 @@ AURA Care
 
 ## Elevator pitch
 
-A hospital-owned doorway from staff wellbeing signals to local support, with explainable on-device AI and employee-controlled records.
+Employee-led wellbeing, on your own terms: understand signals, control your records and find hospital-specific support with explainable on-device AI.
 
 ## Primary track
 
@@ -30,9 +30,11 @@ https://youtu.be/7vqS6H3uCAo
 
 ## Inspiration
 
-Hospital employees care for others, but a moment of exhaustion or changed sleep does not automatically lead to a clear next step. A support service may exist while its name, access conditions, source or confidentiality boundaries remain hard to understand.
+Hospital employees may want support without feeling that every personal concern becomes visible to their employer. AURA Care starts with employee choice: understand your own signals, decide what to keep or delete, and find the hospital's reviewed support resources when you want them.
 
-AURA Care explores a specific product hypothesis: connect a staff member's observations with understandable context and the hospital's own reviewed support resources, while giving the employee control over records. It is a reusable doorway that hospitals can configure and extend. Staff interviews and a real hospital pilot are still future validation work.
+The design supports voluntary, self-paced browser use at home or during a suitable break, without a separate hospital visit or an enforced daily testing schedule. The experimental measurement tools still require active time: about three minutes for attention or one minute for camera pulse. They are not passive monitoring or validated mental-health screening.
+
+The hospital's role is to provide a configurable support directory. The employee controls their own use and records. Whether this approach improves trust, access or willingness to seek support remains a hypothesis for staff interviews and a real hospital pilot.
 
 ## What it does
 
@@ -48,7 +50,7 @@ Six relationship views connect measurements with sleep, hours into a shift, caff
 
 Employees can describe a need in English or Traditional Chinese, inspect source-labelled services from the selected hospital, and save a simulated booking. Two fictional hospitals illustrate replaceable service directories. A separate organizational view uses independent synthetic aggregates, not personal diaries, with suppression for small groups.
 
-No real hospital database, staff roster, SSO, appointment, referral or notification is connected. Raw video and interval arrays are not persisted. Synthetic account summaries are saved to the deployed backend; local-only guest/vault modes do not silently upload records.
+No real hospital database, staff roster, SSO, appointment, referral or notification is connected. Raw video and interval arrays are not persisted. Synthetic account summaries are saved to the deployed backend, where authorized operators can technically read them; this is not end-to-end encryption. The separate local-data build offers in-memory guest use and optional passphrase-encrypted local retention without silently uploading records. The demonstration does not send individual diaries or resource searches to managers. A real institutional sharing or referral workflow would require explicit consent and reviewed access controls.
 
 ## How I built it
 
