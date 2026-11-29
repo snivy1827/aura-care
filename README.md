@@ -8,15 +8,30 @@ A configurable, bilingual hospital staff wellbeing starter combining measured at
 
 [繁體中文](README.zh-TW.md) · [Judge's quick start](docs/JUDGES-QUICKSTART.md) · [Devpost fields](docs/DEVPOST-FIELDS.md) · [Demo script](docs/DEMO-SCRIPT.md) · [Methods & validation](docs/VALIDATION.md)
 
+**[Watch the 4:59 demo](https://youtu.be/7vqS6H3uCAo)** · **[Try the public app](https://aura-care-judges.pages.dev/)** · [Video chapters & captions](docs/VIDEO.md)
+
+[![AURA Care — Signals to Support: hospital staff wellbeing](docs/media/demo-thumbnail.png)](https://youtu.be/7vqS6H3uCAo)
+
+The video shows the running public prototype with fictional people and synthetic records: isolated accounts, measurement summaries, contextual relationships, local AI resource navigation, hospital configuration and encrypted backup/restore. English narration and on-screen captions are included.
+
 ## Try it
 
 Public account demo: **https://aura-care-judges.pages.dev/**
 
 Open **Data & privacy → Create my demo account**. Copy the generated username/access key, then sign in. Each judge receives isolated synthetic records (14 check-ins and 56 measurement examples), retained for a 30-day account lifetime. Test save → encrypted backup → clear → restore → sign out/in. No email, personal password or ChatGPT access is needed. [Cloud deployment and exact limits](docs/CLOUD-DEMO.md).
 
-The public account environment accepts built-in synthetic measurements and sample text only. Camera and real-device upload are disabled there. Full experimental measurement tools remain available in the source and the separate local-only [GitHub Pages build](https://snivy1827.github.io/aura-care/). The steps below describe that measurement build.
+The public account environment accepts built-in synthetic measurements and sample text only. Camera and real-device upload are disabled there. Full experimental measurement tools remain available in the source and the separate local-data [GitHub Pages build](https://snivy1827.github.io/aura-care/).
 
-No account, API key or ChatGPT access required. Switch English / Traditional Chinese in the header. The **Judge’s tour** includes measurements and relationships.
+| Environment | What to test | Storage |
+| --- | --- | --- |
+| [Public judge account demo](https://aura-care-judges.pages.dev/) | Synthetic measurements, relationships, AI resource navigation, save/delete/backup/restore | Isolated Cloudflare account; synthetic records only |
+| [Local-data measurement build](https://snivy1827.github.io/aura-care/) | Actual experimental attention task, optional camera pulse, ECG/PPG interval processing | Memory-only guest or opt-in encrypted local vault |
+
+Switch English / Traditional Chinese in the header. The **Judge’s tour** includes measurements and relationships. For a short account walkthrough, use the [judge's quick start](docs/JUDGES-QUICKSTART.md).
+
+### Explore the experimental measurement build
+
+The local-data build needs no account, API key or ChatGPT access. The following steps describe that environment.
 
 Start with **Measurements**: run a 30-second practice, or **Try synthetic intervals** to compute interval metrics without hardware. The full attention task takes 3 minutes; optional local camera pulse takes 60 seconds. Open **Relationships & records → Separate synthetic example** to explore six relationships without pretending the examples are personal measurements. A real personal coefficient requires at least 7 paired days.
 
@@ -36,7 +51,7 @@ The deployed Cloudflare Pages/D1 demonstration uses random 256-bit access keys, 
 
 A hospital employee may notice exhaustion or difficulty sleeping, yet not know which support service exists, how to access it, or whether it requires a manager's involvement. A generic wellbeing score does not answer those questions.
 
-AURA Care connects **notice → choose → reach support**: a short check-in, a readable personal pattern, and the selected hospital's source-labelled support resources. A separate hospital view illustrates conversations about working conditions without reading personal diaries. These are product hypotheses, not validated impact claims.
+AURA Care connects **notice a signal → understand its context → reach support**: measurements and a short check-in, inspectable personal patterns, and the selected hospital's source-labelled support resources. A separate hospital view illustrates conversations about working conditions without reading personal diaries. These are product hypotheses, not validated impact claims.
 
 ## For hospital teams
 
@@ -120,7 +135,8 @@ Hospital onboarding is in `src/care/IntegrationPage.tsx`; `src/care/directory.ts
 
 ```text
 Check-in / measurement → memory-only guest OR encrypted local vault
-Signed-in account → same-origin authenticated API → owner-bound encrypted records
+Public synthetic account → authenticated API → owner-bound D1 records (managed encryption)
+Self-hosted Node account → authenticated API → application-encrypted records
 Query → explicit safety rules → local ML topic → selected hospital resources
 Simulated booking → selected storage mode; no real appointment
 Hospital view → separate fixed synthetic aggregates → minimum-group display rule

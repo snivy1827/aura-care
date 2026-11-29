@@ -1,6 +1,6 @@
 # Devpost submission copy — AURA Care
 
-Prepared 2026-11-29, Asia/Taipei. This is submission-ready copy, not evidence that an entry has been submitted. Replace the video placeholder only after a real YouTube/Vimeo upload is available. Review personal learning statements so they reflect what you can explain yourself.
+Prepared 2026-11-29, Asia/Taipei. This is submission-ready copy, not evidence that an entry has been submitted. The actual unlisted YouTube demo is linked below and was verified playing in signed-out Chrome. Review personal learning statements so they reflect what you can explain yourself.
 
 ## Project name
 
@@ -24,7 +24,9 @@ https://github.com/snivy1827/aura-care
 
 ## Demo video
 
-[PENDING: insert the actual public/unlisted YouTube or Vimeo URL. A Descript editor link or local MP4 does not satisfy the contest video-link requirement.]
+https://youtu.be/7vqS6H3uCAo
+
+4:59.04; uploaded from the 1920×1080 master with English AI narration and on-screen captions. The video shows actual public-app operations using synthetic records. [Chapters and production notes](VIDEO.md).
 
 ## Inspiration
 
@@ -111,7 +113,7 @@ Prerecorded demonstration, no more than six minutes, showing the running public 
 
 ## Operator checks before submitting
 
-- Replace the actual YouTube/Vimeo URL above and play it while signed out.
+- Recheck the YouTube URL above while signed out before final submission.
 - Confirm the final video's duration is at most 6:00 and the synthetic labels remain visible.
 - Add only the actual solo participant; select Healthcare.
 - Review the first-person learning/contribution answers and adapt them to what you can explain personally.

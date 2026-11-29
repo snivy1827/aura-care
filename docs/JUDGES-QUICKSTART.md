@@ -2,6 +2,8 @@
 
 **Live synthetic account demo:** https://aura-care-judges.pages.dev/
 
+**Watch the working-app demonstration (4:59):** https://youtu.be/7vqS6H3uCAo
+
 **Story:** a fictional nurse wants to understand changed sleep after night shifts and find this hospital's support.
 
 ## Try the complete workflow

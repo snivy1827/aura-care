@@ -14,7 +14,7 @@ For the current field-by-field submission text, use [DEVPOST-FIELDS.md](DEVPOST-
 
 Create an isolated synthetic judge account under Data & privacy. Copy its generated access key before signing in. Test save, encrypted backup, clear, restore and sign-out/re-login. The public account demo accepts built-in synthetic measurements only. Full experimental tools are also available in the separate [local-data measurement build](https://snivy1827.github.io/aura-care/).
 
-**Video:** Add your actual public/unlisted YouTube or Vimeo link. This is a draft, not a submitted entry.
+**Video:** https://youtu.be/7vqS6H3uCAo — 4:59.04, unlisted; signed-out playback verified. This document is a draft, not a submitted entry. [Chapters & captions](VIDEO.md).
 
 ## Inspiration
 

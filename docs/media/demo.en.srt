@@ -1,0 +1,412 @@
+1
+00:00:00,039 --> 00:00:01,759
+A nurse finishes a night shift.
+
+2
+00:00:02,069 --> 00:00:05,989
+She is tired, her sleep has
+changed, and she wants support.
+
+3
+00:00:06,570 --> 00:00:10,720
+Another wellbeing score does not tell
+her where to go, what a hospital service
+
+4
+00:00:10,770 --> 00:00:12,939
+offers, or who can see her records.
+
+5
+00:00:13,479 --> 00:00:18,389
+AURA Care connects three steps: notice
+a signal, understand its context,
+
+6
+00:00:18,659 --> 00:00:20,569
+and reach the hospital's own support.
+
+7
+00:00:21,149 --> 00:00:23,000
+This is a working research prototype.
+
+8
+00:00:23,409 --> 00:00:27,510
+Every person, institution and health
+record in this demonstration is fictional.
+
+9
+00:00:27,659 --> 00:00:31,850
+The public website is available
+without ChatGPT or an API key.
+
+10
+00:00:32,350 --> 00:00:35,829
+Each judge can create an independent
+demonstration account, using
+
+11
+00:00:35,829 --> 00:00:39,160
+a generated access key rather
+than a shared public password.
+
+12
+00:00:39,780 --> 00:00:43,150
+The account starts with fourteen
+fictional check-ins and fifty-six
+
+13
+00:00:43,219 --> 00:00:44,829
+synthetic measurement examples.
+
+14
+00:00:45,360 --> 00:00:47,649
+Signing in loads that account's records.
+
+15
+00:00:47,890 --> 00:00:50,479
+It does not silently upload guest records.
+
+16
+00:00:51,050 --> 00:00:54,399
+The server binds the account to
+its hospital and employee persona.
+
+17
+00:00:54,870 --> 00:00:57,659
+These are real account and
+storage operations, even though
+
+18
+00:00:57,659 --> 00:00:59,280
+the health content is synthetic.
+
+19
+00:00:59,399 --> 00:01:04,610
+Here I add a synthetic attention record,
+then inspect pulse and interval summaries.
+
+20
+00:01:05,110 --> 00:01:08,889
+The complete source also contains a
+three-minute browser attention task,
+
+21
+00:01:09,089 --> 00:01:13,750
+a separate practice, an experimental
+sixty-second camera pulse tool, and
+
+22
+00:01:13,820 --> 00:01:16,300
+ECG or wearable interval import.
+
+23
+00:01:16,849 --> 00:01:19,759
+The public account environment
+deliberately disables camera
+
+24
+00:01:19,759 --> 00:01:21,599
+capture and real device uploads.
+
+25
+00:01:22,079 --> 00:01:24,900
+That makes it possible to test
+the workflow without collecting
+
+26
+00:01:24,900 --> 00:01:26,230
+a judge's health information.
+
+27
+00:01:26,839 --> 00:01:31,860
+Interval processing calculates
+mean rate, RMSSD and SDNN.
+
+28
+00:01:32,479 --> 00:01:37,720
+ECG heart rate variability and PPG
+pulse rate variability stay separate.
+
+29
+00:01:38,249 --> 00:01:42,339
+A noisy camera signal does not become
+a plausible pulse number, and camera
+
+30
+00:01:42,339 --> 00:01:44,940
+average pulse never fabricates HRV.
+
+31
+00:01:45,069 --> 00:01:49,949
+The relationship page connects signals
+with sleep, hours into a shift, caffeine,
+
+32
+00:01:50,259 --> 00:01:52,480
+and nearby pulse and attention readings.
+
+33
+00:01:52,969 --> 00:01:54,609
+Six comparisons are available.
+
+34
+00:01:55,039 --> 00:01:58,449
+A personal correlation requires
+at least seven paired days.
+
+35
+00:01:59,010 --> 00:02:02,820
+Practice runs, insufficient quality
+and synthetic records do not
+
+36
+00:02:02,849 --> 00:02:04,699
+enter personal measured baselines.
+
+37
+00:02:05,300 --> 00:02:09,249
+This separate fourteen-day synthetic
+example is intentionally patterned to
+
+38
+00:02:09,249 --> 00:02:11,080
+explain the charts and paired data.
+
+39
+00:02:11,599 --> 00:02:15,009
+It demonstrates the interface,
+not a finding about an employee.
+
+40
+00:02:15,599 --> 00:02:17,299
+A correlation is descriptive.
+
+41
+00:02:17,569 --> 00:02:21,429
+It does not establish a cause,
+diagnose a condition, or decide
+
+42
+00:02:21,429 --> 00:02:22,670
+whether someone should work.
+
+43
+00:02:22,749 --> 00:02:26,739
+Next, I search: I cannot
+sleep after night shifts.
+
+44
+00:02:27,319 --> 00:02:31,089
+A small model runs in the browser and
+routes the request to a support topic.
+
+45
+00:02:31,490 --> 00:02:34,940
+It is multinomial Naive Bayes
+trained on one hundred and twenty
+
+46
+00:02:34,940 --> 00:02:36,699
+synthetic bilingual examples.
+
+47
+00:02:37,009 --> 00:02:38,709
+It is not a medical chatbot.
+
+48
+00:02:39,429 --> 00:02:42,660
+The app shows text clues and
+retrieves services from the selected
+
+49
+00:02:42,660 --> 00:02:46,500
+hospital's configured directory,
+with sources and access conditions.
+
+50
+00:02:47,099 --> 00:02:49,910
+Uncertain requests keep
+other topics available, and
+
+51
+00:02:49,910 --> 00:02:51,629
+people can browse without AI.
+
+52
+00:02:52,220 --> 00:02:55,080
+I can inspect a service and
+save a simulated booking.
+
+53
+00:02:55,470 --> 00:02:58,740
+No real appointment, referral
+or notification is sent.
+
+54
+00:02:58,909 --> 00:03:02,080
+AURA Care is designed as a
+reusable hospital doorway.
+
+55
+00:03:02,459 --> 00:03:05,970
+The same application can load a
+different reviewed resource directory
+
+56
+00:03:05,970 --> 00:03:08,029
+through a validated provider interface.
+
+57
+00:03:08,419 --> 00:03:11,340
+Two fictional hospitals
+demonstrate that configuration.
+
+58
+00:03:11,749 --> 00:03:15,369
+An institution could deploy its
+own copy and map approved device
+
+59
+00:03:15,369 --> 00:03:17,160
+exports to the interval contract.
+
+60
+00:03:17,560 --> 00:03:21,160
+The current prototype is not
+connected to a real hospital database,
+
+61
+00:03:21,230 --> 00:03:23,420
+roster or single sign-on system.
+
+62
+00:03:23,820 --> 00:03:27,279
+The separate hospital insights
+screen uses independent synthetic
+
+63
+00:03:27,339 --> 00:03:29,519
+aggregates, not employee diaries.
+
+64
+00:03:29,949 --> 00:03:33,109
+Small groups are suppressed to
+illustrate a privacy boundary,
+
+65
+00:03:33,199 --> 00:03:35,060
+without claiming production anonymity.
+
+66
+00:03:35,229 --> 00:03:37,670
+Employees need control over their records.
+
+67
+00:03:38,069 --> 00:03:41,969
+I can inspect old check-in versions,
+preview a deletion, and restore a
+
+68
+00:03:41,969 --> 00:03:44,370
+scoped backup using merge or replace.
+
+69
+00:03:44,889 --> 00:03:48,040
+Downloaded backups can be encrypted
+with a separate passphrase.
+
+70
+00:03:48,500 --> 00:03:52,040
+Signing out and returning restores
+server records for the same account.
+
+71
+00:03:52,570 --> 00:03:55,099
+Different accounts cannot
+read one another's entries,
+
+72
+00:03:55,200 --> 00:03:56,689
+including at the same hospital.
+
+73
+00:03:57,240 --> 00:04:01,589
+Protected cookies, origin and CSRF
+checks, and revision conflicts
+
+74
+00:04:01,650 --> 00:04:02,970
+support those boundaries.
+
+75
+00:04:03,470 --> 00:04:06,390
+The public database uses
+platform-managed encryption.
+
+76
+00:04:06,720 --> 00:04:10,369
+That is not end-to-end encryption,
+and this demonstration is not
+
+77
+00:04:10,369 --> 00:04:12,229
+approved for real staff health data.
+
+78
+00:04:12,439 --> 00:04:16,910
+Eighty-six automated tests cover
+calculations, data quality, synthetic
+
+79
+00:04:16,910 --> 00:04:20,750
+exclusion, account isolation
+and data lifecycle controls.
+
+80
+00:04:21,309 --> 00:04:25,769
+Live API tests exercised saving,
+encrypted backup, clearing,
+
+81
+00:04:25,900 --> 00:04:27,870
+restoration and signing in again.
+
+82
+00:04:28,559 --> 00:04:32,859
+Browser checks confirmed account creation
+and a saved check-in surviving a reload.
+
+83
+00:04:33,440 --> 00:04:38,080
+These tests show software behavior,
+not clinical accuracy or proven impact.
+
+84
+00:04:38,619 --> 00:04:42,129
+The next step is a staff usability
+study and measurement comparison
+
+85
+00:04:42,160 --> 00:04:43,539
+against reference devices.
+
+86
+00:04:44,070 --> 00:04:48,359
+OpenAI Codex assisted implementation,
+tests and documentation;
+
+87
+00:04:48,850 --> 00:04:50,870
+this video uses AI narration.
+
+88
+00:04:51,429 --> 00:04:55,140
+AURA Care gives hospitals a
+practical foundation: understandable
+
+89
+00:04:55,140 --> 00:04:58,890
+signals, their own support
+resources, and employee control.
+
+
