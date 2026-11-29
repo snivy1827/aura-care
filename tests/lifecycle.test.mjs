@@ -118,7 +118,10 @@ test("legacy export restore selects current scope and rejects malformed or empty
   assert.throws(() => parseBackup(emptyState(), scope));
 });
 test("merge is idempotent, keeps current same-day values and archives distinct backup versions", () => {
-  const existing = upsertCheckIn(seedState(), entry("current"));
+  const existing = upsertCheckIn(
+    seedState(new Date("2026-11-29T12:00:00Z")),
+    entry("current"),
+  );
   const backup = createBackup(
     upsertCheckIn(emptyState(), {
       ...entry("backup"),
@@ -128,7 +131,7 @@ test("merge is idempotent, keeps current same-day values and archives distinct b
   );
   const merged = restoreBackup(existing, backup, "merge");
   assert.equal(
-    merged.checkins.find((c) => c.date === "2026-11-28").id,
+    scopedState(merged, scope).checkins.find((c) => c.date === "2026-11-28").id,
     "current",
   );
   assert.equal(merged.checkinHistory.at(-1).id, "backup");
